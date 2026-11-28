@@ -22,6 +22,7 @@ export function boot(chapters, { dev = false } = {}) {
   const rest = () => {
     stage.start()
     const lateNow = late(C)
+    reland(lateNow)
     nav(C.ch || [], lateNow)
     seams(stage)
     motionSwitch(stage)
@@ -130,6 +131,26 @@ function jumps() {
   if (location.hash) layoutAll()
   addEventListener('hashchange', layoutAll)
   addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href*="#"]'); if (a && a.hash && a.pathname === location.pathname) layoutAll() }, { capture: true })
+}
+// a jump made before late.css (the contact + footer box, the Newsreader italic) and the fonts are in aims at the page as it
+// was: the browser clamps #contact to the bottom of a page still 530–660 px shorter, and a chapter lands under text that
+// then rewraps 17–74 px shorter (phones); a smooth scroll keeps that end point. Once they are in, jump again (unless the
+// visitor has scrolled meanwhile): the smooth scroll still under way takes the new end point.
+function reland(lateNow) {
+  const go = () => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+    if (!el || ($('link[data-late]')?.sheet && document.fonts?.status === 'loaded')) return
+    const ac = new AbortController(), off = () => ac.abort()
+    for (const t of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(t, off, { passive: true, capture: true, signal: ac.signal })
+    lateNow() // its promise gives up after 1.5 s: wait for the sheet itself
+    const l = $('link[data-late]')
+    new Promise((r) => { if (!l || l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r) } })
+      // the layout read starts the italic face's download, so fonts.ready waits for it
+      .then(() => { el.getBoundingClientRect(); return document.fonts?.ready })
+      .then(() => requestAnimationFrame(() => { if (!ac.signal.aborted) el.scrollIntoView(); off() }))
+  }
+  go()
+  addEventListener('hashchange', go)
 }
 
 // seam bar draws once per seam (A14): IntersectionObserver .in at 0.6, then unobserve

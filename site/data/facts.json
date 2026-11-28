@@ -25,12 +25,12 @@
                    "stage":"open alpha", "data":"synthetic demo data", "network":"public test network" },
   "ledger":      { "rows":["eng.hv","chem.burette","micro.key","env.key","it.key"],
                    "tamper":{"row":"chem.burette","to":"24.60"} },
-  "sing.omega":  { "value":"Apr 20, 2027", "iso":"2027-04-20", "refit":"Oct 30, 2026", "days":"172", "open":"15", "label":"Omega point (fitted)" },
-  "sing.range":  { "value":"Dec 30, 2026 – Jan 21, 2028", "lo":"Dec 30, 2026", "hi":"Jan 21, 2028", "tl":"Oct 15, 2026", "R":"187", "lower":"0.404", "upper":"2.477", "loN":"76", "hiN":"463", "n":"31" },
-  "sing.asof":   { "value":"Oct 30, 2026", "iso":"2026-10-30", "days":"172", "prevRefit":"Oct 26", "prevDays":"169" },
-  "sing.data":   { "kurzweil":"22", "picks":"41", "frozen":"39", "added":"2", "frozenOn":"Oct 22, 2026", "waits":"38", "n":"60", "open":"11", "first":"Jun 11, 2020", "firstModel":"GPT-3", "last":"Oct 19, 2026", "lastModel":"MiniMax M3.1 Flash", "firstYear":"2020" },
-  "sing.fit":    { "kind":"quadratic", "a":"−6.646", "b":"1.661", "c":"−0.0167" },
-  "sing.refits": { "value":"Mar 24, Apr 9 and Apr 13, 2027", "refits":"Oct 17, 24 and 26, 2026", "n":"3", "kind":"Backtests", "drift":"later" },
+  "sing.omega":  { "value":"May 12, 2027", "iso":"2027-05-12", "refit":"Nov 23, 2026", "days":"165", "open":"39", "label":"Omega point (fitted)" },
+  "sing.range":  { "value":"Jan 7, 2027 – Mar 16, 2028", "lo":"Jan 7, 2027", "hi":"Mar 16, 2028", "tl":"Oct 15, 2026", "R":"209", "lower":"0.404", "upper":"2.477", "loN":"84", "hiN":"518", "n":"31" },
+  "sing.asof":   { "value":"Nov 28, 2026", "iso":"2026-11-28", "days":"165", "prevRefit":"Nov 16", "prevDays":"172" },
+  "sing.data":   { "kurzweil":"22", "picks":"42", "frozen":"39", "added":"3", "frozenOn":"Oct 22, 2026", "waits":"38", "n":"60", "open":"30", "first":"Jun 11, 2020", "firstModel":"GPT-3", "last":"Oct 29, 2026", "lastModel":"Mistral Large 4", "firstYear":"2020" },
+  "sing.fit":    { "kind":"quadratic", "a":"−6.844", "b":"1.684", "c":"−0.0174" },
+  "sing.refits": { "value":"Apr 24, May 2 and May 7, 2027", "refits":"Nov 2, 9 and 16, 2026", "n":"3", "kind":"Live refits", "drift":"later" },
   "sing.heldout":{ "n":"31", "exp":"0.767", "quad":"1.066" },
   "sing.verdict":{ "value":"artifact of the chart's construction; fails the held-out test; AI-only fit gives no near-term date" }
 }

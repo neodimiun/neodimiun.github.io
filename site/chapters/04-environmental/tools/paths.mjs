@@ -216,5 +216,20 @@ export default async function gen({ facts }) {
   ])
 
   const html = `${svg}` + [['stack', st], ['std', sd], ['spk', sk], ['zoom', zl]].map(([c, h]) => `<div class="lb s-${c}" aria-hidden="true">${h.map(out).join('')}</div>`).join('')
-  return [{ marker: 'f6', html }]
+  return [{ marker: 'f6', html }, { marker: 'f6t', html: table(N) }]
+}
+
+// the screen-reader data table (between <!--gen:f6t:start--> and <!--gen:f6t:end-->): the blank, the five standards, the
+// sample and the spike from the model the traces are drawn from, so the two cannot disagree (a table ignores width:1px and
+// overflow, so the sr-only box is a div around it)
+export function table(N = M.numbers()) {
+  const tr = (h, ...c) => `<tr><th scope="row">${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`
+  return `<div class="sr-only"><table><caption>{{fig:chromatogram}} nitrate data. Fit to the five standards: area = ${M.CAL.m.toFixed(4)} × C + ${M.CAL.b.toFixed(3)}. `
+    + `The sample's nitrate peak at ${N.rt} min is inside the ${N.window.replace('–', ' to ')} min window: ${N.sample} mg/L as N, below the MCL of ${M.MCL}. `
+    + `Matrix spike: ${N.gap} of ${N.added} mg/L found, a recovery of ${N.recovery}&nbsp;%, inside ${M.LIMITS[0]} to ${M.LIMITS[1]}&nbsp;%.</caption>`
+    + `<thead><tr><th scope="col">Injection</th><th scope="col">Nitrate as N, mg/L</th><th scope="col">Peak area, µS·min</th></tr></thead><tbody>`
+    + tr('Blank', 'none', 'no peak')
+    + M.STD_N.map((c, i) => tr(`Standard ${i + 1}`, c, M.STD_AREA[i].toFixed(3))).join('')
+    + tr('Sample', N.sample, M.AREA.sample.toFixed(3))
+    + tr(`Matrix spike, ${N.added} added`, N.spike, M.AREA.spike.toFixed(3)) + '</tbody></table></div>'
 }

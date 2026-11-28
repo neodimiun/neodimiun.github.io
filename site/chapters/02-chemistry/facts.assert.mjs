@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { R, TILT_DEG, LOOK, readingText, lookOf, say } from './burette.model.js'
-import { numbers, STD, LIM } from './calibration.model.js'
+import { numbers, STD, LIM, CHECK_RESP, X, Y } from './calibration.model.js'
+import { table } from './tools/calibration-svg.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -41,4 +42,19 @@ export default function (facts, { eq, ok }) {
   ok('chem: poster alt "tri" names all three readings', [b.above, b.value, b.below].every((v) => alt('tri').includes(v)) && alt('tri').includes(`${TILT_DEG} degrees`))
   ok('chem: methods line uses the model radius and angle', html.includes(`− ${R} · tan`) && html.includes(`±${TILT_DEG}°`))
   ok('chem: generated Fig. 4 markup carries the facts', [`r = ${c.r}`, `check ${c.checkTrue}`, `${c.checkFound}</span>`, `±${c.limit}&nbsp;%`].every((s) => html.includes(s)))
+  // ---- the screen-reader data table (gen:calt, written with the drawing from the same model): every value = facts / model
+  const region = (mk) => (html.match(new RegExp(`<!--gen:${mk}:start-->([^]*?)<!--gen:${mk}:end-->`)) || [])[1]
+  const t = region('calt') || ''
+  ok('chem: Fig. 4 table is the generator\'s current output (node build.mjs --gen --chapter chemistry)', t === table())
+  const rows = [...t.matchAll(/<tr><th scope="row">([^<]*)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map((x) => x.slice(1))
+  eq('chem: Fig. 4 table rows (5 standards + check)', rows.map((r) => r[0]).join(' | '), 'Standard 1 | Standard 2 | Standard 3 | Standard 4 | Standard 5 | Check standard')
+  eq('chem: Fig. 4 table standards = model', rows.slice(0, 5).map((r) => r.slice(1).join(' ')).join(' | '), STD.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(3)}`).join(' | '))
+  // the drawing's five points sit where the table's values put them (same rounding as the generator)
+  const pts = [...(region('cal') || '').matchAll(/<circle class="pt" cx="(\d+)" cy="(\d+)"/g)].map((x) => `${x[1]},${x[2]}`)
+  eq('chem: Fig. 4 table standards = the plotted points', pts.join(' '), rows.slice(0, 5).map((r) => `${Math.round(X(+r[1]))},${Math.round(Y(+r[2]))}`).join(' '))
+  eq('chem: Fig. 4 table check standard known = facts', rows[5]?.[1], c.checkTrue)
+  eq('chem: Fig. 4 table check absorbance = model, read back as the found value', [rows[5]?.[2], ((+rows[5]?.[2] - N.b) / N.m).toFixed(2)].join(' '), `${CHECK_RESP.toFixed(3)} ${c.checkFound}`)
+  const cap = (t.match(/<caption>([^]*?)<\/caption>/) || [])[1] || ''
+  for (const s of [`five standards, correlation r ${c.r}`, `reads ${c.checkFound} mg/L`, `recovery of ${c.value}&nbsp;%`, `inside ±${c.limit}&nbsp;%: pass`]) ok(`chem: Fig. 4 table caption says "${s}"`, cap.includes(s))
+  ok('chem: Fig. 4 table sits in the figure, visually hidden', /<figure [^>]*id="fig-calibration"[^]*?<!--gen:calt:start--><div class="sr-only"><table><caption>\{\{fig:calibration\}\}[^]*?<\/figure>/.test(html))
 }

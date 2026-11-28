@@ -61,7 +61,17 @@ export default async function gen({ facts }) {
   g += `<span class="pl lim-l" style="${at(bx + 12, Y(N.lo) + 7)}">±${LIM}&nbsp;%</span>`
 
   const html = `${s}${lb}<div class="late">${g}</div>`
-  return [{ marker: 'cal', html }]
+  return [{ marker: 'cal', html }, { marker: 'calt', html: table(N) }]
+}
+
+// the screen-reader data table (between <!--gen:calt:start--> and <!--gen:calt:end-->): the same STD and check standard the
+// drawing plots, so the two cannot disagree (a table ignores width:1px and overflow, so the sr-only box is a div around it)
+export function table(N = numbers()) {
+  const tr = (h, ...c) => `<tr><th scope="row">${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`
+  return `<div class="sr-only"><table><caption>{{fig:calibration}} calibration data: five standards, correlation r ${N.rTxt}. The check standard reads ${N.foundTxt} mg/L, a recovery of ${N.recTxt}&nbsp;%, inside ±${LIM}&nbsp;%: pass.</caption>`
+    + `<thead><tr><th scope="col">Solution</th><th scope="col">Concentration, mg/L</th><th scope="col">Absorbance</th></tr></thead><tbody>`
+    + STD.map(([x, y], i) => tr(`Standard ${i + 1}`, x.toFixed(2), y.toFixed(3))).join('')
+    + tr('Check standard', N.trueTxt, CHECK_RESP.toFixed(3)) + '</tbody></table></div>'
 }
 
 function m3(N, x) { return N.m * x + N.b }

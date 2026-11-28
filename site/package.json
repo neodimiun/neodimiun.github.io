@@ -13,7 +13,8 @@
     "dev": "node build.mjs --watch --fast --serve",
     "lint": "node tools/lint.mjs index.html --root=..",
     "check": "node tools/check.mjs index --root=..",
-    "facts": "node data/facts.assert.mjs"
+    "facts": "node data/facts.assert.mjs",
+    "share-images": "node tools/share-images.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

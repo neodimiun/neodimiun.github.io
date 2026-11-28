@@ -305,6 +305,26 @@ function pageRules(cfg) {
     if (cfg.full && !ro) W(`ledger ${key}: its figure readout [data-fact-readout="${key}"] is not on the page yet`)
     if (ro && ro.textContent.trim() !== v) E(`ledger ${key}: cell "${v}" ≠ figure readout "${ro.textContent.trim()}"`)
   }
+  // ---- privacy: the footer says "no third-party requests", so nothing the page loads may name another origin: script,
+  // iframe, img / source / media / embed / object / SVG image and use sources, srcset, every fetching <link> (canonical
+  // and alternate are not fetched), and url() / @import in every readable stylesheet and style attribute. Relative URLs,
+  // data: and the site's own origin (site.config.mjs) pass; links people follow (<a href>) are not requests
+  const own = new Set([location.origin, cfg.origin].filter(Boolean))
+  const third = (u) => { if (!/^\s*(?:[a-z][\w+.-]*:)?\/\//i.test(u || '')) return false; try { return !own.has(new URL(u, location.href).origin) } catch (e) { return true } }
+  const FETCH = [['script', 'src'], ['iframe', 'src'], ['frame', 'src'], ['img', 'src'], ['img', 'srcset'], ['source', 'src'], ['source', 'srcset'], ['video', 'src'], ['video', 'poster'], ['audio', 'src'], ['track', 'src'], ['embed', 'src'], ['object', 'data'], ['input', 'src'], ['image', 'href'], ['use', 'href'], ['link', 'href']]
+  for (const [tag, at] of FETCH) for (const el of document.querySelectorAll(`${tag}[${at}]`)) {
+    if (tag === 'link' && /^(canonical|alternate|me|author|license)$/i.test((el.getAttribute('rel') || '').trim())) continue
+    const urls = at === 'srcset' ? el.getAttribute(at).split(',').map((s) => s.trim().split(/\s+/)[0]) : [el.getAttribute(at)]
+    for (const u of urls) if (third(u)) E(`third-party ${tag} ${at} "${u.slice(0, 80)}" in ${where(el)} (the footer promises no third-party requests)`)
+  }
+  const cssUrls = (t) => [...t.matchAll(/url\(\s*['"]?([^'")\s]+)|@import\s+['"]([^'"]+)/gi)].map((m) => m[1] || m[2])
+  for (const s of document.styleSheets) {
+    let t = ''
+    try { t = [...s.cssRules].map((r) => r.cssText).join('\n') } catch (e) { E(`unreadable (cross-origin) stylesheet ${s.href}`) }
+    if (s.href && third(s.href)) E(`third-party stylesheet ${s.href}`)
+    for (const u of cssUrls(t)) if (third(u)) E(`third-party url() "${u.slice(0, 80)}" in a stylesheet (the footer promises no third-party requests)`)
+  }
+  for (const el of document.querySelectorAll('[style]')) for (const u of cssUrls(el.getAttribute('style'))) if (third(u)) E(`third-party url() "${u.slice(0, 80)}" in a style attribute (${where(el)})`)
   // ---- leftovers
   if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) E('unresolved {{…}} placeholder in the page')
   for (const el of document.querySelectorAll('[style]')) if (/[\d.](vh|dvh|lvh|svh)\b/.test(el.getAttribute('style'))) E(`inline style uses a banned viewport unit on <${el.tagName.toLowerCase()} id="${el.id}"> (A19)`)

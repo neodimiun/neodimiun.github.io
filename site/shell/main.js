@@ -146,13 +146,15 @@ function motionSwitch(stage) {
   const btn = $('[data-motion]')
   if (!btn) return
   const mqReduce = matchMedia('(prefers-reduced-motion: reduce)')
+  // while the system asks for reduced motion the toggle is aria-disabled, not disabled: it stays in the Tab order, so a
+  // keyboard or screen-reader user still meets it and hears why motion is off; activating it does nothing
   const sync = () => {
     const sys = mqReduce.matches
     btn.setAttribute('aria-pressed', String(stage.motion()))
-    btn.disabled = sys
+    btn.setAttribute('aria-disabled', String(sys))
     $('.v', btn).textContent = sys ? 'off · system setting' : stage.motion() ? 'on' : 'off'
   }
-  btn.addEventListener('click', () => { stage.setMotion(!stage.motion()); sync() })
+  btn.addEventListener('click', () => { if (mqReduce.matches) return; stage.setMotion(!stage.motion()); sync() })
   stage.onMotion(sync)
   sync()
 }

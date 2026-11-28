@@ -16,6 +16,6 @@
 .site-ft .row{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;row-gap:4px;font:400 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--resin-muted)}
 .site-ft .row a{display:inline-flex;align-items:center;gap:4px;min-height:44px}
 .motion-t{appearance:none;background:none;border:1px solid var(--resin-muted);border-radius:2px;color:var(--polished);min-height:44px;padding:0 12px;font:500 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.motion-t[disabled]{opacity:.7;cursor:default}
+.motion-t[aria-disabled=true]{opacity:.7;cursor:default}
 html:not(.js) .motion-t{display:none}
 .site-ft :focus-visible{outline-color:var(--polished)}

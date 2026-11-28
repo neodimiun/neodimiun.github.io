@@ -387,11 +387,13 @@ Screenshots go to `<out-prefix>-<profile>-*.png` (default `.build/check/`).
 
 Two accessibility profiles follow (one JSON line each, hard failures like the rest; `--a11y` runs only these, about 40 s):
 
-- `keyboard-390x844`, `keyboard-1440x900`: a Tab-walk from the top until focus leaves the page (cap 400 presses). Every
-  focused element (the skip link and the header included) must end up fully in the viewport with a `:focus-visible`
-  outline or box-shadow it does not wear at rest (its resting style is read again after the walk); every one outside the
-  sticky header, the skip link and an open dialog must also not sit under the header. The walk must reach the footer's
-  last link, every figure control and every Methods summary, and never return to an element (focus trap).
+- `keyboard-390x844`, `keyboard-1440x900`, `keyboard-390x844-reduced` (reduced motion): a Tab-walk from the top until
+  focus leaves the page (cap 400 presses). Every focused element (the skip link and the header included) must end up fully
+  in the viewport with a `:focus-visible` outline or box-shadow it does not wear at rest (its resting style is read again
+  after the walk); every one outside the sticky header, the skip link and an open dialog must also not sit under the
+  header. The walk must reach the footer's last link, the footer's Motion toggle, every figure control and every Methods
+  summary, and never return to an element (focus trap). Under reduced motion the toggle is `aria-disabled="true"` (never
+  native `disabled`, which would drop it from the order) and Enter or Space on it must change nothing.
 - `spacing-320x640`, `spacing-390x844`, `spacing-1280x800`: WCAG 1.4.12 text spacing (line height 1.5, letter spacing
   0.12em, word spacing 0.16em, 2em after paragraphs, `!important`) on HTML text, every chapter laid out and every
   Methods open. No horizontal overflow or text past the screen edge, no text cut by an `overflow: hidden / clip` box,

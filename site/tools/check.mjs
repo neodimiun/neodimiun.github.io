@@ -1,7 +1,7 @@
 // tools/check.mjs (DS lead) — the Path C harness. Extends the prototype harness (same JSON fields per profile) with the stage,
 // rest checks at every figure, readout/ledger/facts equality and, with --full, the SPEC-C §14 layout and fallback profiles.
-// Two accessibility profiles follow the three device profiles: a keyboard Tab-walk (keyboard-WxH) and WCAG 1.4.12 text
-// spacing (spacing-WxH), one JSON line each.
+// Two accessibility profiles follow the three device profiles: a keyboard Tab-walk (keyboard-WxH, and once under reduced
+// motion, keyboard-390x844-reduced) and WCAG 1.4.12 text spacing (spacing-WxH), one JSON line each.
 //   node tools/check.mjs <index | dev-<slug> | path.html> [out-prefix] [--full] [--a11y] [--root=<dir> | --base=<url>]
 //   Without --base it serves --root itself (relative to site/; default .build/www; `npm run check` passes --root=..).
 //   --a11y runs only the accessibility profiles (with --full, the --full block too).
@@ -289,8 +289,8 @@ async function run(name, ctxOpts, { throttle = 1, reduced = false } = {}) {
 }
 
 // a fresh page for an accessibility profile: page errors and HTTP errors are hard failures, as in run()
-async function freshPage(w, h, query = '') {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+async function freshPage(w, h, query = '', reduced = false) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduced ? 'reduce' : 'no-preference' })
   const page = await ctx.newPage(), hard = []
   page.on('pageerror', (e) => hard.push(`pageerror: ${e}`))
   page.on('response', (r) => { if (r.status() >= 400) hard.push(`HTTP ${r.status()} ${r.url()}`) })
@@ -300,14 +300,16 @@ async function freshPage(w, h, query = '') {
   return { ctx, page, hard }
 }
 
-// keyboard Tab-walk (WCAG 2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 2.4.11) at 390 × 844 and 1440 × 900, motion on: from the top,
+// keyboard Tab-walk (WCAG 2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 2.4.11) at 390 × 844 and 1440 × 900, motion on, and once more
+// at 390 × 844 under reduced motion (the footer's Motion toggle is then aria-disabled but must stay in the order): from the top,
 // Tab through every focusable element until focus leaves the page or wraps to the start (cap 400 presses). Every focused
 // element, once the browser has scrolled it into view, must lie fully inside the viewport (the skip link included: it must
 // appear when focused) and show a :focus-visible indicator: an outline of some width, or a box-shadow, that it does not
 // wear at rest (each element's resting style is read again after the walk, when nothing is focused). Every one outside
 // the sticky header, the skip link and an open dialog must also not sit under the header (top ≥ header bottom). The walk
-// must reach the footer's last focusable, every figure control and every <details> summary, and must not return to an
-// element before it ends (a focus trap).
+// must reach the footer's last focusable, the footer's Motion toggle, every figure control and every <details> summary, and
+// must not return to an element before it ends (a focus trap). Under reduced motion the toggle must read aria-disabled="true"
+// (never native disabled) and Enter or Space on it must change nothing.
 const FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"]'
 const tabStep = async (i) => {
   const ringOf = window.__chk.ringOf
@@ -339,11 +341,15 @@ const tabReach = (sel) => {
   const ft = [...document.querySelectorAll('.site-ft')].flatMap((f) => [...f.querySelectorAll(sel)]).filter(vis), last = ft[ft.length - 1]
   const controls = [...document.querySelectorAll('figure.fig .ctrl button')].filter((b) => vis(b) && !b.disabled)
   const summaries = [...document.querySelectorAll('details > summary:first-of-type')].filter(vis)
-  return { footerLast: last ? name(last) : null, footerLastReached: !!last && seen.has(last), controls: controls.length, summaries: summaries.length,
+  const mt = document.querySelector('.site-ft [data-motion]')
+  const motion = mt && vis(mt) ? { name: name(mt), reached: seen.has(mt), ariaDisabled: mt.getAttribute('aria-disabled'), disabled: mt.disabled } : null
+  return { footerLast: last ? name(last) : null, footerLastReached: !!last && seen.has(last), motion, controls: controls.length, summaries: summaries.length,
     missedControls: controls.filter((e) => !seen.has(e)).map((e) => name(e)), missedSummaries: summaries.filter((e) => !seen.has(e)).map((e) => name(e)) }
 }
-async function tabWalk(w, h) {
-  const t0 = Date.now(), { ctx, page, hard } = await freshPage(w, h)
+// the Motion toggle's state as a user sees it (pressed, label, the html.motion class, the stored choice)
+const motionState = () => { const b = document.querySelector('.site-ft [data-motion]'); let st = null; try { st = localStorage.getItem('jqc-motion') } catch (e) { /* none */ } return b && [b.getAttribute('aria-pressed'), b.textContent.trim(), document.documentElement.classList.contains('motion'), st].join(' | ') }
+async function tabWalk(w, h, reduced = false) {
+  const t0 = Date.now(), { ctx, page, hard } = await freshPage(w, h, '', reduced)
   const steps = []; let end = 'cap of 400 presses'
   for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab')
@@ -362,10 +368,20 @@ async function tabWalk(w, h) {
   flag(!offscreen.length, `focused outside the viewport or under the header: ${offscreen.slice(0, 4).join('; ')}`, hard)
   flag(!noRing.length, `no visible focus indicator: ${noRing.slice(0, 4).join('; ')}`, hard)
   flag(reach.footerLastReached, `the footer's last focusable was not reached: ${reach.footerLast}`, hard)
+  flag(!!reach.motion?.reached, `the footer's Motion toggle was not reached: ${reach.motion ? reach.motion.name : 'not on the page'}`, hard)
+  if (reduced && reach.motion) {
+    flag(reach.motion.ariaDisabled === 'true' && !reach.motion.disabled, `under reduced motion the Motion toggle must be aria-disabled="true", not disabled (aria-disabled ${reach.motion.ariaDisabled}, disabled ${reach.motion.disabled})`, hard)
+    // activating it does nothing while the system setting applies
+    await page.focus('.site-ft [data-motion]')
+    const before = await page.evaluate(motionState)
+    await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await page.waitForTimeout(200)
+    reach.motion.activate = { before, after: await page.evaluate(motionState) }
+    flag(reach.motion.activate.before === reach.motion.activate.after, `Enter / Space on the aria-disabled Motion toggle changed it: ${before} -> ${reach.motion.activate.after}`, hard)
+  }
   flag(!reach.missedControls.length && reach.controls > 0, `figure controls not reached: ${reach.missedControls.slice(0, 6).join('; ') || 'none on the page'}`, hard)
   flag(!reach.missedSummaries.length && reach.summaries > 0, `summaries not reached: ${reach.missedSummaries.slice(0, 6).join('; ') || 'none on the page'}`, hard)
   if (hard.length) hardFail = true
-  console.log(JSON.stringify({ name: `keyboard-${w}x${h}`, presses: steps.length + 1, end, focused: steps.length, overlays: steps.filter((s) => s.over).length, offscreen, noRing, reach, ms: Date.now() - t0, hard }))
+  console.log(JSON.stringify({ name: `keyboard-${w}x${h}${reduced ? '-reduced' : ''}`, presses: steps.length + 1, end, focused: steps.length, overlays: steps.filter((s) => s.over).length, offscreen, noRing, reach, ms: Date.now() - t0, hard }))
   await ctx.close()
 }
 
@@ -442,6 +458,7 @@ if (!A11Y) {
   await run('mobile-reduced', { ...devices['iPhone 13'] }, { reduced: true })
 }
 for (const [w, h] of [[390, 844], [1440, 900]]) await tabWalk(w, h)
+await tabWalk(390, 844, true)
 for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) await textSpacing(w, h)
 
 if (FULL) {

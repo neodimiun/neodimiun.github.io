@@ -26,7 +26,7 @@ export const SQ2PI = Math.sqrt(2 * Math.PI)
 // nitrate calibration (§7.3): five standards with realistic residuals, OLS refit m = 0.748106 → 0.7481, b = 0.006997 → 0.007
 export const LEVELS = [0.05, 0.1, 0.25, 0.5, 1] // fractions of the top standard
 export const STD_N = ['0.50', '1.00', '2.50', '5.00', '10.0'] // nitrate as N, mg/L, as labelled
-export const STD_AREA = [0.374, 0.76, 1.858, 3.781, 7.476] // µS·min, never displayed
+export const STD_AREA = [0.374, 0.76, 1.858, 3.781, 7.476] // µS·min, printed only in the screen-reader table
 // run-to-run retention drift of each standard injection, min (sample and blank 0): a few thousandths, well inside the
 // ±3 SD (0.017 min) window, so the overlaid standards in the zoomed views do not land on exactly the same time. Whole
 // steps of the generator's 0.0025 min sampling, so the drawn vertices shift with the peak.

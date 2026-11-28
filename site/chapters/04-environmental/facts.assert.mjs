@@ -98,9 +98,22 @@ export default async function (facts, { eq, ok }) {
   eq('env: live sentence (std)', S.std, 'Standards: the sample\'s nitrate peak sits inside the calibrated range, 0.50 to 10 milligrams per liter, at 3.20 minutes, inside the nitrate window.')
   eq('env: live sentence (spike)', S.spike, 'Matrix spike: 2.42 of 2.50 milligrams per liter found, 96.8 percent recovery, inside 80 to 120.')
   // ---- the generated drawing in chapter.html is the generator's current output (the full build checks this too)
-  const [{ marker, html: g }] = await gen({ facts, root: HERE })
-  const m = html.match(new RegExp(`<!--gen:${marker}:start-->([^]*?)<!--gen:${marker}:end-->`))
-  ok('env: generated Fig. 6 markup is current (node build.mjs --gen --chapter environmental)', !!m && m[1] === g)
+  const out = await gen({ facts, root: HERE }), region = (mk) => (html.match(new RegExp(`<!--gen:${mk}:start-->([^]*?)<!--gen:${mk}:end-->`)) || [])[1]
+  for (const { marker, html: g } of out) ok(`env: generated Fig. 6 markup ${marker} is current (node build.mjs --gen --chapter environmental)`, region(marker) === g)
+  const g = out.find((o) => o.marker === 'f6')?.html || ''
   eq('env: 8 one-minute pen segments', (g.match(/class="seg"/g) || []).length, 8)
   eq('env: six injections behind the sample', (g.match(/class="trk k[1-6]"/g) || []).length, 6)
+  // ---- the screen-reader data table (gen:f6t, written with the drawing from the same model): every value = facts
+  const t = region('f6t') || ''
+  const rows = [...t.matchAll(/<tr><th scope="row">([^<]*)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map((x) => x.slice(1))
+  eq('env: Fig. 6 table rows (blank, 5 standards, sample, spike)', rows.map((r) => r[0]).join(' | '), `Blank | Standard 1 | Standard 2 | Standard 3 | Standard 4 | Standard 5 | Sample | Matrix spike, ${k.spike.added} added`)
+  eq('env: Fig. 6 table blank row', rows[0]?.slice(1).join(' '), 'none no peak')
+  eq('env: Fig. 6 table standard levels = facts', rows.slice(1, 6).map((r) => r[1]).join(), k.cal.levels.join())
+  eq('env: Fig. 6 table standard areas = facts', rows.slice(1, 6).map((r) => +r[2]).join(), k.cal.areas.join())
+  ok('env: Fig. 6 table areas printed to the µS·min thousandth', rows.slice(1).every((r) => /^\d+\.\d{3}$/.test(r[2])))
+  eq('env: Fig. 6 table sample = facts (result, area)', rows[6]?.slice(1).join(' '), `${k.value} ${k.area}`)
+  eq('env: Fig. 6 table spike = facts (found, area)', rows[7]?.slice(1).join(' '), `${k.spike.found} ${k.spike.area}`)
+  const cap = (t.match(/<caption>([^]*?)<\/caption>/) || [])[1] || ''
+  for (const s of [`area = ${k.cal.m} × C + ${k.cal.b}`, `peak at ${k.rt} min`, `the ${k.window.replace('–', ' to ')} min window`, `${k.value} mg/L as N, below the MCL of ${k.mcl}`, `${k.spike.gap} of ${k.spike.added} mg/L found`, `recovery of ${k.spike.recovery}&nbsp;%, inside 80 to 120`]) ok(`env: Fig. 6 table caption says "${s}"`, cap.includes(s))
+  ok('env: Fig. 6 table sits in the figure, visually hidden', /<figure [^>]*id="fig-chromatogram"[^]*?<!--gen:f6t:start--><div class="sr-only"><table><caption>\{\{fig:chromatogram\}\}[^]*?<\/figure>/.test(html))
 }

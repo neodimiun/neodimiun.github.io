@@ -224,7 +224,7 @@ async function privacyAudit(name, page, ctx, log, hard) {
     const idx = document.querySelector('.site-hd .idx'), dlg = document.getElementById('idx-dlg')
     if (idx && dlg) { idx.click(); await wait(400); did.index = dlg.open; dlg.close() }
     const m = document.querySelector('[data-motion]')
-    if (m && !m.disabled) { m.click(); await wait(800); m.click(); await wait(800); did.motion = 'off, on' }
+    if (m && !m.disabled && m.getAttribute('aria-disabled') !== 'true') { m.click(); await wait(800); m.click(); await wait(800); did.motion = 'off, on' }
     scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
     await wait(1500)
     return did

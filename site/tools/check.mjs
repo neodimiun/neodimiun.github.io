@@ -202,9 +202,46 @@ const pageHelpers = {
 }
 const chk = (page) => page.evaluate(`window.__chk = {${Object.values(pageHelpers).map(String).join(',\n')}}`)
 
+// ------------------------------------------------------------------------------------------------ privacy (footer claim)
+// The footer says: no cookies, no trackers, no ads, no third-party requests, and the browser keeps only the motion
+// setting and graphics hints for the tab. Run in the desktop and mobile profiles (run()): privacyWatch() records every
+// request from the moment the page opens; privacyAudit(), after the profile's own checks, works the page (every Methods
+// open, every figure control, the index dialog, the Motion toggle off and on, the bottom of the page), then fails the
+// profile when a request left the page's origin (data: and blob: stay on the device; links followed are not requests),
+// a cookie exists, or a storage key is outside STORAGE_ALLOW, the keys shell/stage/stage.js writes: jqc-motion (the
+// Motion toggle), jqc-q (the quality ladder's level) and jqc-lost (WebGL context losses). One JSON line, <profile>-privacy.
+const STORAGE_ALLOW = { local: ['jqc-motion'], session: ['jqc-q', 'jqc-lost'] }
+function privacyWatch(page) {
+  const own = new URL(url).origin, log = { requests: 0, offOrigin: [] }
+  page.on('request', (r) => { const u = r.url(); log.requests++; if (!/^(data|blob):/.test(u) && new URL(u).origin !== own) log.offOrigin.push(u) })
+  return log
+}
+async function privacyAudit(name, page, ctx, log, hard) {
+  const worked = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), did = { methods: 0, controls: 0, index: false, motion: 'disabled' }
+    for (const d of document.querySelectorAll('details')) { d.open = true; did.methods++ }
+    for (const b of document.querySelectorAll('figure.fig .ctrl button')) if (!b.disabled) { b.click(); did.controls++; await wait(30) }
+    const idx = document.querySelector('.site-hd .idx'), dlg = document.getElementById('idx-dlg')
+    if (idx && dlg) { idx.click(); await wait(400); did.index = dlg.open; dlg.close() }
+    const m = document.querySelector('[data-motion]')
+    if (m && !m.disabled) { m.click(); await wait(800); m.click(); await wait(800); did.motion = 'off, on' }
+    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
+    await wait(1500)
+    return did
+  })
+  const cookies = [...(await ctx.cookies()).map((c) => `${c.name} (${c.domain})`), ...await page.evaluate(() => document.cookie.split(';').map((s) => s.trim()).filter(Boolean))]
+  const keys = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))
+  const extra = Object.entries(keys).flatMap(([k, l]) => l.filter((x) => !STORAGE_ALLOW[k].includes(x)).map((x) => `${k}Storage ${x}`))
+  flag(!log.offOrigin.length, `privacy: ${log.offOrigin.length} request(s) left the page's origin: ${log.offOrigin.slice(0, 4).join(', ')}`, hard)
+  flag(!cookies.length, `privacy: cookie(s) set: ${cookies.slice(0, 4).join(', ')}`, hard)
+  flag(!extra.length, `privacy: storage key(s) outside the documented allowlist: ${extra.join(', ')}`, hard)
+  console.log(JSON.stringify({ name: `${name}-privacy`, worked, requests: log.requests, offOrigin: log.offOrigin.slice(0, 8), cookies, storage: keys, ok: !log.offOrigin.length && !cookies.length && !extra.length }))
+}
+
 async function run(name, ctxOpts, { throttle = 1, reduced = false } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: reduced ? 'reduce' : 'no-preference' })
   const page = await ctx.newPage()
+  const priv = privacyWatch(page)
   const errors = [], hard = []
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); if (m.type() === 'error') hard.push(`console error: ${m.text()}`) })
   page.on('pageerror', (e) => { errors.push(`pageerror: ${e}`); hard.push(`pageerror: ${e}`) })
@@ -283,6 +320,7 @@ async function run(name, ctxOpts, { throttle = 1, reduced = false } = {}) {
   const stage = await page.evaluate(() => window.__stage?.state?.() ?? null)
   const three = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /js\/chunks\/chunk-|three/.test(e.name)).length)
   if (reduced) flag(three === 0 || !stage || /posters/.test(stage.quality), 'three.js requested under reduced motion', hard)
+  await privacyAudit(name, page, ctx, priv, hard)
   if (hard.length) hardFail = true // page errors, console errors and HTTP errors are pushed straight into hard
   console.log(JSON.stringify({ name, throttle, reduced, rendersAtRest, framesAtRest, firstScreen, stats, header: hdr, layout, scrollRest: sr, press, stage, readouts: nums.readouts, ledger: nums.ledger, hard, errors: errors.slice(0, 8) }))
   await ctx.close()

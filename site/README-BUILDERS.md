@@ -21,7 +21,8 @@ node build.mjs --gen --chapter it       # only (re)write your generated markup, 
 node build.mjs --chapter it --watch --serve   # rebuild on any change under shell/, chapters/, data/; serve <out> on :8080
 node build.mjs --strict                 # budget, missing-poster and glyph warnings become errors
 node build.mjs --fast                   # skip the rendered (Playwright) lint layer
-node build.mjs --fonts=google           # also emit the Google Fonts links (self-hosted stays the fallback)
+node build.mjs --fonts=google           # also emit the Google Fonts links (self-hosted stays the fallback); third-party
+                                        #   requests, so the privacy lint (§11) fails it: never ship it
 
 npm run lint                            # = node tools/lint.mjs index.html --root=..  (the production page)
 node tools/lint.mjs dev-it.html         # lint a page built into .build/www (static + rendered); --no-render for static only
@@ -33,6 +34,10 @@ node tools/cvd.mjs index                # rendered colour-vision check of Figs. 
 node data/facts.assert.mjs              # every displayed number recomputed (npm run facts)
 node tools/scaffold.mjs                 # writes day-0 placeholders ONLY for missing chapter files (never overwrites)
 node tools/fonts.mjs --src=<dir>        # one-off: instance/copy the 5 woff2, fallback metrics, tools/glyphs.json
+npm run share-images                    # = node tools/share-images.mjs: shell/share/share-card.png (og:image, 1200 × 627)
+                                        #   and apple-touch-icon.png (180 × 180), drawn by Playwright from card.html, the
+                                        #   site's tokens and fonts, the Fig. 1 poster and site.config strings. Rerun when
+                                        #   the build says either is stale (each PNG records the hash of its inputs)
 ```
 
 Pages are served by `npm run dev` (or `--serve`) at `http://localhost:8080/index.html` and
@@ -372,7 +377,9 @@ from `tools/glyphs.json`, after `text-transform`); `.ch-body` ≤ 90 words, titl
 ≤ 40 characters; every figure: four corners, BR SIMULATED (a `"data": "snapshot"` figure: BR SNAPSHOT, caption says
 "snapshot" and its as-of date, never "simulated"), TL `Fig. N`, caption starts `Fig. N`, says simulated,
 ≤ 40 words, GL posters per state with width/height, `.ctrl` role=group + label, 44 × 44 buttons, `aria-pressed`,
-readout `aria-hidden`; resting `[data-fact-readout]` = facts; ledger cells = readouts = facts.
+readout `aria-hidden`; resting `[data-fact-readout]` = facts; ledger cells = readouts = facts. Privacy (the footer says
+"no third-party requests"): no script, iframe, img / source / media / SVG source, srcset, fetching `<link>` or CSS
+`url()` / `@import` may name an origin other than the page's or `site.origin`; outbound `<a href>` links are not requests.
 
 ## 12. Check (`tools/check.mjs`)
 
@@ -383,7 +390,12 @@ stats, layout{overflowX, canvases, h1, drawCalls, triangles, pixelRatio, cpuMs, 
 zooms with CSS transitions, then rests with 0 animations; under reduced motion it switches at once), `animationsAtRest`, `stage`, `readouts`
 (each `[data-fact-readout]` vs facts) and `ledger` (cell = readout = facts). `--full` adds the overflow sweep
 (320–1920), header at 320/360, no-WebGL, forced context loss, hidden tab and the URL-bar (pinned `--svh`) test.
-Screenshots go to `<out-prefix>-<profile>-*.png` (default `.build/check/`).
+Screenshots go to `<out-prefix>-<profile>-*.png` (default `.build/check/`). With each of the three device profiles a
+`<profile>-privacy` line (hard failures like the rest) holds the footer's privacy claim to the page: with every Methods
+open, every figure control pressed, the index dialog opened and the Motion toggle switched off and on, no request may
+leave the page's origin, no cookie may exist, and the only storage keys allowed are `localStorage` `jqc-motion` (the
+Motion toggle) and `sessionStorage` `jqc-q` (quality ladder level) and `jqc-lost` (WebGL context losses), all written by
+`shell/stage/stage.js` (`STORAGE_ALLOW` in the tool). A new key, cookie or outside request needs the footer line changed first.
 
 Two accessibility profiles follow (one JSON line each, hard failures like the rest; `--a11y` runs only these, about 40 s):
 

@@ -20,6 +20,7 @@ import { dirname, join, relative, resolve, basename, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { SNAPSHOT_FIGS } from './tools/lint.mjs'
+import { SHARE, shareInputs, shareAlt, pngInputs, heroPoster } from './tools/share-images.mjs'
 
 const C = dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2)
@@ -419,8 +420,25 @@ function favicon() {
   writeFileSync(join(OUT, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sym[1]}"><rect width="${w}" height="${h}" rx="${Math.round(w / 7)}" fill="${color('paper') || '#F5F3EE'}"/><g style="color:${color('ink') || '#131413'}">${sym[2]}</g></svg>\n`)
   return 'favicon.svg'
 }
-// Open Graph image: the hero figure's (Fig. 1) final-state poster, widest non-AVIF file (link previews rarely read AVIF)
+// Apple touch icon (tools/share-images.mjs): copied to <out>/apple-touch-icon.png, the root, where iOS also looks unasked
+function touchIcon() {
+  if (!existsSync(join(C, SHARE.icon))) { warn(`${SHARE.icon} missing: node tools/share-images.mjs`); return '' }
+  copyFileSync(join(C, SHARE.icon), join(OUT, 'apple-touch-icon.png'))
+  return 'apple-touch-icon.png'
+}
+// the share card and the touch icon are hand-run outputs: the "inputs" each carries must match what they are drawn from now
+function shareCheck(ctx) {
+  const want = shareInputs(ctx.site, heroPoster(ctx.chapters.map((c) => c.dir)))
+  for (const p of [SHARE.card, SHARE.icon]) if (existsSync(join(C, p)) && pngInputs(readFileSync(join(C, p))) !== want) (ARGS.strict ? fail : warn)(`${p} is stale (name, role, Fig. 1 poster, tokens, fonts or template changed): node tools/share-images.mjs`)
+}
+// Open Graph image: the share card (tools/share-images.mjs: 1200 × 627 PNG, the shape LinkedIn and other link previews
+// show whole); without it, the hero figure's (Fig. 1) final-state poster, widest non-AVIF file (previews rarely read AVIF)
 function ogImage(ctx) {
+  if (existsSync(join(C, SHARE.card))) {
+    const b = readFileSync(join(C, SHARE.card))
+    return { url: `${ctx.site.origin}/${ctx.assets.url(join(C, SHARE.card))}`, ...(imageSize(b) || {}), alt: shareAlt(ctx.site), type: 'image/png' }
+  }
+  warn(`${SHARE.card} missing (node tools/share-images.mjs): og:image falls back to the Fig. 1 poster`)
   const fig = [...ctx.figs.values()].find((f) => f.n === 1)
   if (!fig) return null
   const dir = join(fig.chapter.path, 'posters'), state = fig.final
@@ -437,7 +455,8 @@ function ogMeta(ctx) {
   const s = ctx.site, img = ogImage(ctx)
   const m = [['og:type', 'website'], ['og:site_name', s.name], ['og:title', s.title], ['og:description', s.description], ['og:url', s.origin + '/'], ['og:locale', 'en_US']]
   if (img) m.push(['og:image', img.url], ['og:image:type', img.type], ['og:image:width', img.w], ['og:image:height', img.h], ['og:image:alt', img.alt])
-  return m.filter(([, v]) => v != null && v !== '').map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('\n') + `\n<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">`
+  const tw = [['twitter:card', img ? 'summary_large_image' : 'summary'], ...(img ? [['twitter:image', img.url], ['twitter:image:alt', img.alt]] : [])]
+  return m.filter(([, v]) => v != null && v !== '').map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join('\n') + tw.map(([k, v]) => `\n<meta name="${k}" content="${esc(v)}">`).join('')
 }
 // the footer's figure note: "All figures are simulated", or, when a chapter.json figure declares "data": "snapshot" (a
 // dated snapshot of real data, Fig. 9), which figures are which ("Figs. 1–8 are simulated; Fig. 9 is a dated snapshot of
@@ -465,6 +484,7 @@ function page(ctx, { kind, chapter, cssText, js }) {
   ctx.build = {
     title: kind === 'dev' ? `Dev · ${chapter.nav} · ${ctx.site.title}` : kind === '404' ? `Not found · ${ctx.site.title}` : ctx.site.title,
     og: kind === 'full' ? ogMeta(ctx) : '', favicon: ctx.favicon ? (kind === '404' ? ctx.site.base : '') + ctx.favicon : '',
+    touchIcon: ctx.touchIcon ? (kind === '404' ? ctx.site.base : '') + ctx.touchIcon : '',
     prepaint, preloads: preloads + google, css: cssText, printcss: !ctx.lateCss ? '' : js ? `<noscript><link rel="stylesheet" href="${ctx.lateCss}"></noscript>` : `<link rel="stylesheet" href="${ctx.lateCss}">`, jsonld: jsonld(ctx.site),
     sprite: read(join(C, 'shell/icons.svg')).trim(), home: kind === '404' ? ctx.site.base : '', figs: kind === '404' ? '' : 'yes', figNote: figNote(ctx), iqcVisit: ctx.site.iqcVisit ? 'yes' : '',
     locator: parts.locator, idxbtn: parts.idxbtn, strip: parts.strip, dialog: parts.dialog, chapters: main,
@@ -478,6 +498,7 @@ function page(ctx, { kind, chapter, cssText, js }) {
   // 404: every relative asset URL becomes root-absolute (GitHub Pages serves it at the missing path, e.g. /a/b)
   if (kind === '404') html = html.replace(/(href="|src="|url\()(assets|posters|js)\//g, `$1${ctx.site.base}$2/`)
   if (!ctx.favicon) html = html.replace(/<link rel="icon"[^>]*href=""[^>]*>\n?/, '')
+  if (!ctx.touchIcon) html = html.replace(/<link rel="apple-touch-icon"[^>]*href=""[^>]*>\n?/, '')
   return html
 }
 
@@ -497,6 +518,7 @@ function budgets(ctx, html, cssText, js, page) {
   const firstFonts = ['archivo-c-115-620.woff2', 'newsreader-c-420.woff2', 'ibm-plex-mono-latin-400-normal.woff2', 'ibm-plex-mono-latin-500-normal.woff2'].reduce((s, f) => s + statSync(join(fontsDir, f)).size, 0)
   if (page === 'full') {
     add('index.html (gzip)', gz(html) / 1024, B.indexHtmlKB)
+    if (existsSync(join(C, SHARE.card))) add('share card, og:image PNG', statSync(join(C, SHARE.card)).size / 1024, B.shareCardKB)
     add('inline CSS (gzip)', gz(cssText) / 1024, B.inlineCssKB)
     const figs = {}
     let all = ''
@@ -590,7 +612,8 @@ async function build() {
     mkdirSync(OUT, { recursive: true })
     if (scope === 'full') for (const d of ['assets', 'posters']) rmSync(join(OUT, d), { recursive: true, force: true })
     // 4. fragments in scope
-    const ctx = { ...L, scope, assets: makeAssets(), icons: new Set([...read(join(C, 'shell/icons.svg')).matchAll(/id="i-([\w-]+)"/g)].map((m) => m[1])), missingPosters: [], posterBytes: new Map(), reducedPosters: new Set(), fragments: new Map(), build: {}, contents: '', favicon: favicon() }
+    const ctx = { ...L, scope, assets: makeAssets(), icons: new Set([...read(join(C, 'shell/icons.svg')).matchAll(/id="i-([\w-]+)"/g)].map((m) => m[1])), missingPosters: [], posterBytes: new Map(), reducedPosters: new Set(), fragments: new Map(), build: {}, contents: '', favicon: favicon(), touchIcon: touchIcon() }
+    if (scope === 'full') shareCheck(ctx)
     const scopeCh = scope === 'full' ? L.chapters : [one]
     ctx.contents = shellParts(ctx, { kind: scope === 'full' ? 'full' : 'dev', chapter: one }).contents
     for (const ch of scopeCh) {

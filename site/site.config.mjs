@@ -47,6 +47,7 @@ export const site = {
   role: 'Materials & Process Engineer',
   place: 'South Florida',
   email: 'jose@joseqc.com',
+  iqcEmail: 'hi@immutableqc.com', // Immutable QC's own inbox, listed under the main address in the contact section
   linkedin: 'https://www.linkedin.com/in/jf42',
   github: 'https://github.com/fabreu08', // most active
   github2: 'https://github.com/neodimiun', // hosts this site

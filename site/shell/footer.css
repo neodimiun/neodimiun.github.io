@@ -5,6 +5,9 @@
 .contact .line{margin-top:16px;max-width:30ch;font:420 clamp(24px,2.6vw,34px)/1.25 var(--serif)}
 .contact .email{display:inline-block;margin-top:24px;font:620 clamp(26px,4vw,56px)/1.05 var(--display);letter-spacing:-.01em;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--steel);overflow-wrap:anywhere}
 @media (hover:hover){.contact .email:hover{border-color:var(--ink)}}
+.contact .also{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;column-gap:.3em;font:420 clamp(18px,1.7vw,22px)/1.3 var(--serif);color:var(--graphite)}
+.contact .also a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline 1px var(--steel);text-underline-offset:4px;overflow-wrap:anywhere}
+@media (hover:hover){.contact .also a:hover{text-decoration-color:var(--ink)}}
 .contact .links{margin-top:20px;display:flex;flex-wrap:wrap;column-gap:20px;font:400 12.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .contact .links a{display:inline-flex;align-items:center;gap:4px;min-height:44px}
 .contact .es{margin-top:16px;font-style:italic;color:var(--graphite)}

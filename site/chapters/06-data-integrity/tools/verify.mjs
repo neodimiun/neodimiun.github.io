@@ -1,9 +1,9 @@
 // verify.mjs (Team DI, review aid; not a generator, never run by build.mjs).
-//   node chapters/06-data-integrity/tools/verify.mjs [page] [--shots] [--base=http://localhost:8080/]
+//   node chapters/06-data-integrity/tools/verify.mjs [page] [--shots] [--base=http://localhost:8080/] [--root=<served dir>]
 // Checks SPEC-C §14 items 10–13, 38, 39, 41, 43, 44, 47, 48, 50 for Fig. 8 on a built page and writes screenshots to
 // c/.build/di-verify/. Exit 1 on any failure.
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
@@ -243,7 +243,9 @@ for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { wi
 await browser.close()
 
 // ---------------------------------------------------------------- 7. chunk greps (items 10a, 13) + sizes
-const dir = pageName === 'index' ? join(C, 'js/chunks') : join(C, `js-dev/${pageName.replace(/^dev-/, '')}/chunks`)
+// the served chunks: --root as in tools/check.mjs (relative to site/; default .build/www, the build's default --out)
+const root = resolve(C, (args.find((a) => a.startsWith('--root=')) || '--root=.build/www').slice(7))
+const dir = pageName === 'index' ? join(root, 'js/chunks') : join(root, `js-dev/${pageName.replace(/^dev-/, '')}/chunks`)
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
   const s = readFileSync(join(dir, f), 'utf8')
   if (/^ledger-/.test(f)) {

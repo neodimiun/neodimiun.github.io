@@ -10,7 +10,7 @@
 // order / visibility, text spacing).
 import { chromium, devices } from 'playwright'
 import { readFileSync, mkdirSync, existsSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -202,11 +202,15 @@ const pageHelpers = {
 }
 const chk = (page) => page.evaluate(`window.__chk = {${Object.values(pageHelpers).map(String).join(',\n')}}`)
 
+// headless SwiftShader reads every presented WebGL frame back for the compositor, and Chromium logs that readback as a
+// driver performance warning (at most 4 times per GPU process, so only the first profile shows it); a bare WebGL page
+// logs it too. Not the page's: skipped. Only this exact warning.
+const GL_READBACK = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, GL_CLOSE_PATH_NV, High\): GPU stall due to ReadPixels/
 async function run(name, ctxOpts, { throttle = 1, reduced = false } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: reduced ? 'reduce' : 'no-preference' })
   const page = await ctx.newPage()
   const errors = [], hard = []
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); if (m.type() === 'error') hard.push(`console error: ${m.text()}`) })
+  page.on('console', (m) => { if (m.type() === 'warning' && GL_READBACK.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); if (m.type() === 'error') hard.push(`console error: ${m.text()}`) })
   page.on('pageerror', (e) => { errors.push(`pageerror: ${e}`); hard.push(`pageerror: ${e}`) })
   page.on('response', (r) => { if (r.status() >= 400) hard.push(`HTTP ${r.status()} ${r.url()}`) })
   page.on('requestfailed', (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText || '')) hard.push(`request failed ${r.url()} (${r.failure()?.errorText})`) })
@@ -559,8 +563,14 @@ if (FULL) {
   // no-subtle fallback. They live in DI's review tool; run it against this page when the page carries the ledger.
   const diTool = join(C, 'chapters/06-data-integrity/tools/verify.mjs')
   if (existsSync(diTool) && /id="fig-record"/.test(await (await fetch(url)).text())) {
-    const r = spawnSync(process.execPath, [diTool, file.replace(/\.html$/, ''), `--base=${base}`], { encoding: 'utf8', timeout: 300000 })
-    const tail = (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | ')
+    // not spawnSync: without --base this process serves the page, and a blocked event loop never answers the tool's browser
+    // (its first page load timed out). --root tells the tool where the served chunks are for its chunk greps.
+    const r = await new Promise((done) => {
+      const p = spawn(process.execPath, [diTool, file.replace(/\.html$/, ''), `--base=${base}`, ...args.filter((a) => a.startsWith('--root='))], { timeout: 300000 })
+      let o = ''; p.stdout.on('data', (d) => { o += d }); p.stderr.on('data', (d) => { o += d })
+      p.on('close', (status) => done({ status, out: o }))
+    })
+    const tail = r.out.trim().split('\n').slice(-3).join(' | ')
     res.ledgerVerifier = { exit: r.status, tail: tail.slice(0, 600) }
     flag(r.status === 0, `Fig. 8 verifier probes failed: ${tail.slice(0, 300)}`, problems)
   }

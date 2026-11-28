@@ -1,36 +1,36 @@
 {
  "_about": "Fig. 9 data: a trimmed, dated snapshot of the main chart on singularity.joseqc.com. Written by tools/snapshot.mjs; do not edit by hand.",
- "provenance": { "source": "fabreu08/singularity-tracker@8f5a222 site/build.py -> dist/data/main_chart.json", "sha256": "7288c2c160502c2f8d3e6603af0bd1d7828d29cea80a1dcdb5d9baa41e90d2ed", "as_of": "2026-10-30" },
- "as_of": "2026-10-30",
+ "provenance": { "source": "fabreu08/singularity-tracker@13d14d6 site/build.py -> dist/data/main_chart.json", "sha256": "df4eea5b0e7108a1d22570662cdd2a4409c9cc30668093fc8eac854b3d49af69", "as_of": "2026-11-28" },
+ "as_of": "2026-11-28",
  "kurzweil": {
   "rows": [
-   { "label": "Life", "years_before_today": 3700000021.0849, "time_to_next_event_years": 2400000000, "key": true },
-   { "label": "Eukaryotes/multicellular", "years_before_today": 1300000021.0849, "time_to_next_event_years": 750000000, "key": false },
-   { "label": "Cambrian", "years_before_today": 550000021.0849, "time_to_next_event_years": 220000000, "key": true },
-   { "label": "Reptiles", "years_before_today": 330000021.0849, "time_to_next_event_years": 135000000, "key": false },
-   { "label": "Mammalia", "years_before_today": 195000021.0849, "time_to_next_event_years": 113500000, "key": false },
-   { "label": "Primates", "years_before_today": 81500021.0849, "time_to_next_event_years": 49000000, "key": false },
-   { "label": "Hominoidea", "years_before_today": 32500021.0849, "time_to_next_event_years": 25500000, "key": false },
-   { "label": "Hominidae", "years_before_today": 7000021.0849, "time_to_next_event_years": 3100000, "key": false },
-   { "label": "Upright", "years_before_today": 3900021.0849, "time_to_next_event_years": 2100000, "key": false },
-   { "label": "Homo erectus/tools", "years_before_today": 1800021.0849, "time_to_next_event_years": 800000, "key": false },
-   { "label": "Spoken language", "years_before_today": 1000021.0849, "time_to_next_event_years": 700000, "key": false },
-   { "label": "Homo sapiens", "years_before_today": 300021.0849, "time_to_next_event_years": 200000, "key": true },
-   { "label": "H. s. sapiens", "years_before_today": 100021.0849, "time_to_next_event_years": 75000, "key": false },
-   { "label": "Art, early cities", "years_before_today": 25021.0849, "time_to_next_event_years": 15000, "key": false },
-   { "label": "Agriculture", "years_before_today": 10021.0849, "time_to_next_event_years": 5000, "key": true },
-   { "label": "Writing, wheel", "years_before_today": 5021.0849, "time_to_next_event_years": 2490, "key": true },
-   { "label": "City states", "years_before_today": 2531.0849, "time_to_next_event_years": 1960, "key": false },
-   { "label": "Printing", "years_before_today": 571.0849, "time_to_next_event_years": 325, "key": true },
-   { "label": "Industrial Revolution", "years_before_today": 246.0849, "time_to_next_event_years": 95, "key": false },
-   { "label": "Telephone/electricity/radio", "years_before_today": 151.0849, "time_to_next_event_years": 65, "key": false },
-   { "label": "Computer", "years_before_today": 86.0849, "time_to_next_event_years": 38, "key": true },
-   { "label": "Personal computer", "years_before_today": 48.0849, "time_to_next_event_years": 14, "key": true }
+   { "label": "Life", "years_before_today": 3700000021.1643, "time_to_next_event_years": 2400000000, "key": true },
+   { "label": "Eukaryotes/multicellular", "years_before_today": 1300000021.1643, "time_to_next_event_years": 750000000, "key": false },
+   { "label": "Cambrian", "years_before_today": 550000021.1643, "time_to_next_event_years": 220000000, "key": true },
+   { "label": "Reptiles", "years_before_today": 330000021.1643, "time_to_next_event_years": 135000000, "key": false },
+   { "label": "Mammalia", "years_before_today": 195000021.1643, "time_to_next_event_years": 113500000, "key": false },
+   { "label": "Primates", "years_before_today": 81500021.1643, "time_to_next_event_years": 49000000, "key": false },
+   { "label": "Hominoidea", "years_before_today": 32500021.1643, "time_to_next_event_years": 25500000, "key": false },
+   { "label": "Hominidae", "years_before_today": 7000021.1643, "time_to_next_event_years": 3100000, "key": false },
+   { "label": "Upright", "years_before_today": 3900021.1643, "time_to_next_event_years": 2100000, "key": false },
+   { "label": "Homo erectus/tools", "years_before_today": 1800021.1643, "time_to_next_event_years": 800000, "key": false },
+   { "label": "Spoken language", "years_before_today": 1000021.1643, "time_to_next_event_years": 700000, "key": false },
+   { "label": "Homo sapiens", "years_before_today": 300021.1643, "time_to_next_event_years": 200000, "key": true },
+   { "label": "H. s. sapiens", "years_before_today": 100021.1643, "time_to_next_event_years": 75000, "key": false },
+   { "label": "Art, early cities", "years_before_today": 25021.1643, "time_to_next_event_years": 15000, "key": false },
+   { "label": "Agriculture", "years_before_today": 10021.1643, "time_to_next_event_years": 5000, "key": true },
+   { "label": "Writing, wheel", "years_before_today": 5021.1643, "time_to_next_event_years": 2490, "key": true },
+   { "label": "City states", "years_before_today": 2531.1643, "time_to_next_event_years": 1960, "key": false },
+   { "label": "Printing", "years_before_today": 571.1643, "time_to_next_event_years": 325, "key": true },
+   { "label": "Industrial Revolution", "years_before_today": 246.1643, "time_to_next_event_years": 95, "key": false },
+   { "label": "Telephone/electricity/radio", "years_before_today": 151.1643, "time_to_next_event_years": 65, "key": false },
+   { "label": "Computer", "years_before_today": 86.1643, "time_to_next_event_years": 38, "key": true },
+   { "label": "Personal computer", "years_before_today": 48.1643, "time_to_next_event_years": 14, "key": true }
   ]
  },
  "lists": {
   "v3": {
-   "label": "41 picks",
+   "label": "42 picks",
    "frozen_on": "2026-10-22",
    "rows": [
     { "model": "GPT-3", "date": "2020-06-11", "frozen": true, "gap_to_next_days": 902 },
@@ -73,9 +73,10 @@
     { "model": "GPT-6.1 Sol", "date": "2026-09-29", "frozen": true, "gap_to_next_days": 8 },
     { "model": "Claude Haiku 5.5", "date": "2026-10-07", "frozen": true, "gap_to_next_days": 8 },
     { "model": "Muse Spark Open", "date": "2026-10-15", "frozen": true, "gap_to_next_days": 4 },
-    { "model": "MiniMax M3.1 Flash", "date": "2026-10-19", "frozen": false, "gap_to_next_days": null }
+    { "model": "MiniMax M3.1 Flash", "date": "2026-10-19", "frozen": false, "gap_to_next_days": 10 },
+    { "model": "Mistral Large 4", "date": "2026-10-29", "frozen": false, "gap_to_next_days": null }
    ],
-   "open_days_at_today": 11,
+   "open_days_at_today": 30,
    "open_gap_is_lower_bound": true
   }
  },
@@ -83,12 +84,12 @@
   "list": "v3",
   "method": "calendar",
   "refits": [
-   { "refit_date": "2026-10-17", "point": "2027-03-24", "pinned": "none", "kind": "backtest" },
-   { "refit_date": "2026-10-24", "point": "2027-04-09", "pinned": "none", "kind": "backtest" },
-   { "refit_date": "2026-10-26", "point": "2027-04-13", "pinned": "none", "kind": "backtest" },
+   { "refit_date": "2026-11-02", "point": "2027-04-24", "pinned": "none", "kind": "live_refit" },
+   { "refit_date": "2026-11-09", "point": "2027-05-02", "pinned": "none", "kind": "live_refit" },
+   { "refit_date": "2026-11-16", "point": "2027-05-07", "pinned": "none", "kind": "live_refit" },
    {
-    "refit_date": "2026-10-30",
-    "point": "2027-04-20",
+    "refit_date": "2026-11-23",
+    "point": "2027-05-12",
     "pinned": "none",
     "kind": "live_refit",
     "ai_only": { "bounded": false, "pinned": "upper" }

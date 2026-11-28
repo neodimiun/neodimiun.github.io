@@ -26,7 +26,7 @@
   "ledger":      { "rows":["eng.hv","chem.burette","micro.key","env.key","it.key"],
                    "tamper":{"row":"chem.burette","to":"24.60"} },
   "sing.omega":  { "value":"May 12, 2027", "iso":"2027-05-12", "refit":"Nov 23, 2026", "days":"165", "open":"39", "label":"Omega point (fitted)" },
-  "sing.range":  { "value":"Jan 7, 2027 – Mar 16, 2028", "lo":"Jan 7, 2027", "hi":"Mar 16, 2028", "tl":"Oct 15, 2026", "R":"209", "lower":"0.404", "upper":"2.477", "loN":"84", "hiN":"518", "n":"31" },
+  "sing.range":  { "value":"Jan 7, 2027 – Mar 16, 2028", "lo":"Jan 7, 2027", "hi":"Mar 16, 2028", "tl":"Oct 15, 2026", "R":"209", "lower":"0.404", "upper":"2.477", "loN":"84", "hiN":"518", "n":"31", "inside":"16", "longer":"24" },
   "sing.asof":   { "value":"Nov 28, 2026", "iso":"2026-11-28", "days":"165", "prevRefit":"Nov 16", "prevDays":"172" },
   "sing.data":   { "kurzweil":"22", "picks":"42", "frozen":"39", "added":"3", "frozenOn":"Oct 22, 2026", "waits":"38", "n":"60", "open":"30", "first":"Jun 11, 2020", "firstModel":"GPT-3", "last":"Oct 29, 2026", "lastModel":"Mistral Large 4", "firstYear":"2020" },
   "sing.fit":    { "kind":"quadratic", "a":"−6.844", "b":"1.684", "c":"−0.0174" },

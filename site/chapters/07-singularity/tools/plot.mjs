@@ -13,7 +13,8 @@
 // The zoom maps the AI-era box onto the zoomed plot's 2020 .. snapshot span: --zt is that transform (all layer, out),
 // --zi its inverse (zoomed layer, in). Both are written on the <svg> for chapter.css and chapter.js to read.
 // Dots are zero-length round-capped segments in ONE path per series (non-scaling strokes keep them round while a layer
-// is scaled); a ring is the same path again, narrower, in the plate colour (<use>).
+// is scaled); a ring is the same path again, narrower, in the plate colour (<use>). The ring paths carry vector-effect as an
+// attribute: the <use> clone copies attributes but not the page CSS, and a scaling inner stroke covers the ring on a wide plate.
 // Labels never sit on a dot, a line or another label: place() tries anchors around each point and the build fails if no
 // anchor is clear at every plate width from 288 px (a 320 px phone) to 644 px (the desktop cap). Tick labels get the same
 // test along their axis (ticks()): 6 px from the corner labels and from each other, 2 px from every mark (the omega point's
@@ -225,7 +226,8 @@ export default async function gen({ facts, root }) {
     { L: { x: xNow, y: P.y0, text: `${fmt(M.asOf)} · snapshot`, cls: 'bg', anchor: null }, order: ['sw'], inside: P },
     { L: { x: (band.x0 + band.x1) / 2, y: P.y0, text: '50 %\nrange', cls: 'a', align: 'center' }, order: ['s'], inside: { x0: band.x0 - 2, x1: band.x1 + 2, y0: P.y0, y1: P.y1 } },
     { L: { x: xNow, y: P.y1, text: `Omega point\n${fmt(M.omega.iso)} (fitted)`, cls: 'a', align: 'right' }, order: ['nw'], inside: P },
-    { L: { x: zPts[0][0], y: zPts[0][1], text: M.first.model, cls: 'c' }, order: ['e', 'se', 'ne'], inside: P },
+    // the first pick: below-right first, off the snapshot label's row (beside it, "GPT-3 Nov 28, 2026 · snapshot" reads as one phrase)
+    { L: { x: zPts[0][0], y: zPts[0][1], text: M.first.model, cls: 'c' }, order: ['se', 'e', 'ne'], inside: P },
   ]
   for (const { L, order, inside } of fixed) {
     const C = place(L, order, obZ, inside)
@@ -243,12 +245,12 @@ export default async function gen({ facts, root }) {
     + `<defs><clipPath id="f9c"><rect x="${P.x0 - 6}" y="${P.y0 - 6}" width="${P.x1 - P.x0 + 14}" height="${P.y1 - P.y0 + 12}"/></clipPath></defs><g clip-path="url(#f9c)">`
     // stroke widths, dashes and opacities are presentation attributes here; chapter.css gives only the colours
     + `<g class="al"><path class="gr" d="${gA}"/><rect class="box" stroke-dasharray="4 3" x="${n1(box.x0)}" y="${n1(box.y0)}" width="${n1(box.x1 - box.x0)}" height="${n1(box.y1 - box.y0)}"/>`
-    + `<path class="fit" stroke-width="2" d="${poly(fitA)}"/><g class="kz" stroke-width="9"><path id="f9k" d="${dots(kzPts)}"/></g><use href="#f9k" class="in" stroke-width="5.5"/>`
-    + `<path class="pk" stroke-width="6" d="${dots(aiPts)}"/><g class="pk op" stroke-width="9"><path id="f9a" d="${dots(aiOpen)}"/></g><use href="#f9a" class="in" stroke-width="5.5"/></g>`
+    + `<path class="fit" stroke-width="2" d="${poly(fitA)}"/><g class="kz" stroke-width="9"><path id="f9k" vector-effect="non-scaling-stroke" d="${dots(kzPts)}"/></g><use href="#f9k" class="in" stroke-width="5.5"/>`
+    + `<path class="pk" stroke-width="6" d="${dots(aiPts)}"/><g class="pk op" stroke-width="9"><path id="f9a" vector-effect="non-scaling-stroke" d="${dots(aiOpen)}"/></g><use href="#f9a" class="in" stroke-width="5.5"/></g>`
     + `<g class="zl"><path class="gr" d="${gz}"/><rect class="bd" opacity=".1" x="${n1(band.x0)}" y="${P.y0}" width="${n1(band.x1 - band.x0)}" height="${P.y1 - P.y0}"/>`
     + `<path class="be" stroke-dasharray="2 3" d="M${n1(band.x0)} ${P.y0}V${P.y1}M${n1(band.x1)} ${P.y0}V${P.y1}"/><path class="now" d="M${n1(xNow)} ${P.y0}V${P.y1}"/>`
     + `<path class="fit" stroke-width="2" d="${poly(fitZs)}"/><path class="fit" stroke-width="2" stroke-dasharray="5 4" d="${poly(fitZd)}"/><path class="pk" stroke-width="6" d="${dots(zPts)}"/>`
-    + (zOpen[0] ? `<path class="ar" stroke-width="1.5" d="M${n1(ox)} ${n1(oy - 6)}V${n1(arrowTop)}M${n1(ox - 3.5)} ${n1(arrowTop + 4)}l3.5-4 3.5 4"/><g class="pk op" stroke-width="9"><path id="f9z" d="${dots(zOpen)}"/></g><use href="#f9z" class="in" stroke-width="5.5"/>` : '')
+    + (zOpen[0] ? `<path class="ar" stroke-width="1.5" d="M${n1(ox)} ${n1(oy - 6)}V${n1(arrowTop)}M${n1(ox - 3.5)} ${n1(arrowTop + 4)}l3.5-4 3.5 4"/><g class="pk op" stroke-width="9"><path id="f9z" vector-effect="non-scaling-stroke" d="${dots(zOpen)}"/></g><use href="#f9z" class="in" stroke-width="5.5"/>` : '')
     + `<path class="fit oh" stroke-width="${HALO(VB) * 2}" opacity=".25" d="M${n1(om[0])} ${n1(om[1])}h0"/><path class="fit oc" stroke-width="${CORE(VB) * 2}" d="M${n1(om[0])} ${n1(om[1])}h0"/></g></g>`
     + `<path class="ax" d="M${P.x0} ${P.y0}V${P.y1}H${P.x1}"/></svg>`
   const html = svg + `<div class="lb s-all" aria-hidden="true">${labA.map(lab).join('')}</div><div class="lb s-zm" aria-hidden="true">${labZ.map(lab).join('')}</div>`

@@ -18,7 +18,10 @@ export function boot(chapters, { dev = false } = {}) {
   }
   jumps()
   // the rest in its own task: module evaluation + every chapter's setup is one task, the stage start (one layout read
-  // pass) + locator + seams another, so neither goes past 80 ms on a 4x-throttled phone (SPEC-C §14 item 33)
+  // pass) + locator + seams another. SPEC-C §14 item 33 wants neither past 80 ms on a 4x-throttled phone; tools/check.mjs
+  // does not measure it, and it is not met everywhere (Pixel 7 at 4x, 2026-11-28): the first runs 70–100 ms, a load with
+  // a #hash (every chapter laid out for the jump, jumps()) has a 130–220 ms boot task, and reland() adds an 85–155 ms task
+  // when a slow late.css lands. The price of a jump that lands where it aims.
   const rest = () => {
     stage.start()
     const lateNow = late(C)

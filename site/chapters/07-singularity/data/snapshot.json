@@ -96,7 +96,8 @@
    }
   ]
  },
- "band50": { "lower_mult": 0.404, "upper_mult": 2.477, "n": 31 },
+ "band50": { "lower_mult": 0.404, "upper_mult": 2.477, "n": 31, "nominal": 0.5 },
+ "bias": { "n": 31, "longer": 24 },
  "heldout": { "n": 31, "plain_exponential": 0.767, "quadratic": 1.066, "better": "plain_exponential" },
  "verdict": { "label": "artifact of the chart's construction; fails the held-out test; AI-only fit gives no near-term date" }
 }

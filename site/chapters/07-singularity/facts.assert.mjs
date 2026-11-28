@@ -100,6 +100,15 @@ export default async function (facts, { eq, ok }) {
   ok('sing: on the held-out waits the plain exponential scores better than the curve', S.heldout.better === 'plain_exponential' && S.heldout.plain_exponential < S.heldout.quadratic, S.heldout)
   eq('sing: held-out numbers shown', [facts['sing.heldout'].n, facts['sing.heldout'].exp, facts['sing.heldout'].quad].join(' '), [S.heldout.n, S.heldout.plain_exponential.toFixed(3), S.heldout.quadratic.toFixed(3)].join(' '))
   eq('sing: the range is calibrated on the held-out errors (n)', facts['sing.range'].n, String(S.band50.n))
+  // Methods: "The two multipliers are reciprocals: a band symmetric in log time about the fitted date, wide enough to hold
+  // {inside} of {n} held-out errors … In {longer} of the {n} the real wait ran longer than fitted: the named dates have
+  // tended to come early." Each clause against the snapshot; a band that is no longer the 50 % one, no longer symmetric, or
+  // errors that stop leaning late fail here, and the copy must change
+  eq('sing: the band is the 50 % one', S.band50.nominal, 0.5)
+  ok('sing: the multipliers are reciprocals (symmetric in log time about the named date)', Math.abs(Math.log(S.band50.lower_mult) + Math.log(S.band50.upper_mult)) < 0.002, [S.band50.lower_mult, S.band50.upper_mult])
+  eq('sing: the band holds ceil((n + 1) / 2) held-out errors, at least half', facts['sing.range'].inside, String(Math.ceil((S.band50.n + 1) / 2)))
+  eq('sing: the bias counts the band\'s own held-out errors', S.bias.n, S.band50.n)
+  ok('sing: most held-out waits ran longer than fitted (the named dates have tended to come early)', S.bias.longer * 2 > S.bias.n && facts['sing.range'].longer === String(S.bias.longer), S.bias)
 
   // ---- the chapter's files
   const html = readFileSync(join(HERE, 'chapter.html'), 'utf8')
@@ -111,7 +120,8 @@ export default async function (facts, { eq, ok }) {
   const g9 = gens[0].html
   const nDots = (cls) => ((g9.match(new RegExp(`<path class="${cls}"[^>]* d="([^"]*)"`, 'g')) || []).map((p) => (p.match(/h0/g) || []).length))
   eq('sing: dots drawn: all history (closed picks), zoomed (closed picks)', nDots('pk').join(' '), `${M.counts.closed} ${M.counts.closed}`)
-  eq('sing: Kurzweil rings drawn', (g9.match(/id="f9k" d="([^"]*)"/)[1].match(/h0/g) || []).length, 22)
+  eq('sing: Kurzweil rings drawn', (g9.match(/id="f9k"[^>]* d="([^"]*)"/)[1].match(/h0/g) || []).length, 22)
+  ok('sing: every ring path (the <use> source) is non-scaling by attribute, so the clone is too', ['f9k', 'f9a', 'f9z'].every((id) => !g9.includes(`id="${id}"`) || new RegExp(`<path id="${id}" vector-effect="non-scaling-stroke"`).test(g9)))
   eq('sing: open gap drawn hollow in both views', (g9.match(/<g class="pk op"/g) || []).length, 2)
   const text = html.replace(/<!--gen:(\w+):start-->[^]*?<!--gen:\1:end-->/g, '').replace(/<!--[^]*?-->/g, '') // the copy, without generated markup
   const typed = text.replace(/\{\{[^}]*\}\}/g, '').match(/\b(41|22|39|38|60|31|15|11|172|169|187|2027|2028)\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/)

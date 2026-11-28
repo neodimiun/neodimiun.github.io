@@ -378,8 +378,9 @@ from `tools/glyphs.json`, after `text-transform`); `.ch-body` ≤ 90 words, titl
 "snapshot" and its as-of date, never "simulated"), TL `Fig. N`, caption starts `Fig. N`, says simulated,
 ≤ 40 words, GL posters per state with width/height, `.ctrl` role=group + label, 44 × 44 buttons, `aria-pressed`,
 readout `aria-hidden`; resting `[data-fact-readout]` = facts; ledger cells = readouts = facts. Privacy (the footer says
-"no third-party requests"): no script, iframe, img / source / media / SVG source, srcset, fetching `<link>` or CSS
-`url()` / `@import` may name an origin other than the page's or `site.origin`; outbound `<a href>` links are not requests.
+"no third-party requests"; index.html and, in a full build, 404.html): no script, iframe, img / source / media / SVG source
+(`href` or `xlink:href`), srcset, fetching `<link>`, `ping` on `<a>` / `<area>`, or CSS `url()` / `@import` / `image-set()`
+string may name an origin other than the page's or `site.origin`; outbound `<a href>` links are not requests.
 
 ## 12. Check (`tools/check.mjs`)
 
@@ -395,7 +396,9 @@ Screenshots go to `<out-prefix>-<profile>-*.png` (default `.build/check/`). With
 open, every figure control pressed, the index dialog opened and the Motion toggle switched off and on, no request may
 leave the page's origin, no cookie may exist, and the only storage keys allowed are `localStorage` `jqc-motion` (the
 Motion toggle) and `sessionStorage` `jqc-q` (quality ladder level) and `jqc-lost` (WebGL context losses), all written by
-`shell/stage/stage.js` (`STORAGE_ALLOW` in the tool). A new key, cookie or outside request needs the footer line changed first.
+`shell/stage/stage.js` (`STORAGE_ALLOW` in the tool); no IndexedDB database, Cache Storage cache or service worker may
+exist (requests are heard on the whole context, a service worker's own included). A new key, store, cookie or outside
+request needs the footer line changed first.
 
 Two accessibility profiles follow (one JSON line each, hard failures like the rest; `--a11y` runs only these, about 40 s):
 

@@ -9,7 +9,7 @@
 //   node chapters/07-singularity/tools/snapshot.mjs <tracker>/site/dist/data/main_chart.json --rev=<tracker commit> [--dry]
 //
 // Nothing internal leaves the tracker: no notes, file paths or source strings, only labels, dates, waits, the refits'
-// named dates and the 50 % band's two multipliers.
+// named dates, the 50 % band's two multipliers and how its held-out errors lean.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
@@ -27,6 +27,8 @@ need(D.kurzweil?.status === 'ok' && D.lists?.status === 'ok' && D.track_record?.
 need(D.lists.v3?.kind === 'hand-picked', 'lists.v3 is not the hand-picked list')
 need(D.card_range.reference_list === 'v3', 'card_range is not for v3')
 need(D.heldout?.status === 'ok' && D.heldout.v3 && D.verdict?.status === 'ok' && D.verdict.verdict_label, 'no held-out result or status label for v3')
+// which way the band's held-out errors lean (Methods says how many ran longer than fitted)
+need(D.card_range.bias && D.card_range.bias.n === D.card_range.bands['50'].n && Number.isInteger(D.card_range.bias.longer), 'card_range.bias is missing or not for the band\'s held-out errors')
 
 const v3 = D.lists.v3
 const refits = D.track_record.rows.filter((r) => r.method === 'calendar' && r.list === 'v3')
@@ -53,7 +55,9 @@ const S = {
   } },
   // each refit's kind (backtest / live refit); the latest also carries its AI-only fit's status (no date is ever copied)
   omega: { list: 'v3', method: 'calendar', refits: refits.map((r, i) => ({ refit_date: r.refit_date, point: r.point, pinned: r.pinned, kind: r.kind, ...(i === refits.length - 1 ? { ai_only: { bounded: !!r.ai_only?.bounded, pinned: r.ai_only?.pinned ?? null } } : {}) })) },
-  band50: { lower_mult: b50.lower_mult, upper_mult: b50.upper_mult, n: b50.n },
+  band50: { lower_mult: b50.lower_mult, upper_mult: b50.upper_mult, n: b50.n, nominal: b50.nominal },
+  // of the band's held-out errors, how many had a real wait longer than fitted (a count, never a date)
+  bias: { n: D.card_range.bias.n, longer: D.card_range.bias.longer },
   // the rolling held-out test on the list (mean |ln(predicted next wait / actual)|) and the series' approved status label
   heldout: { n: D.heldout.v3.n, plain_exponential: D.heldout.v3.plain_exponential, quadratic: D.heldout.v3.quadratic, better: D.heldout.v3.better },
   verdict: { label: D.verdict.verdict_label },

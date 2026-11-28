@@ -64,7 +64,9 @@ export function model(S) {
   omega.open = daysBetween(tl, last.refit_date)
   const R = daysBetween(tl, last.point), b = S.band50
   const loN = Math.round(R * b.lower_mult), hiN = Math.round(R * b.upper_mult)
-  const range = { tl, R, loN, hiN, lo: addDays(tl, loN), hi: addDays(tl, hiN), lower: b.lower_mult, upper: b.upper_mult, n: b.n }
+  // the band holds the ceil((n + 1) × nominal) held-out errors nearest zero (the tracker's split-conformal rank,
+  // calibrated_range_method.md); bias: how many of them had a real wait longer than fitted
+  const range = { tl, R, loN, hiN, lo: addDays(tl, loN), hi: addDays(tl, hiN), lower: b.lower_mult, upper: b.upper_mult, n: b.n, inside: Math.ceil((b.n + 1) * b.nominal), longer: S.bias.longer }
   // the fit (fitFor): least squares of ln(wait) on u = ln(days left to the omega date) and u^2 over Kurzweil's rows and the
   // closed waits between the FROZEN rows' distinct dates; quadratic when c <= 0, else the straight line
   const ds = [...new Set(L.rows.filter((r) => r.frozen !== false).map((r) => r.date))].sort()
@@ -86,7 +88,7 @@ export function factsOf(S) {
   const M = model(S), f3 = (x) => x.toFixed(3).replace('-', '−'), f4 = (x) => x.toFixed(4).replace('-', '−'), H = S.heldout
   return {
     'sing.omega': { value: fmt(M.omega.iso), iso: M.omega.iso, refit: fmt(M.omega.refit), days: String(M.omega.days), open: String(M.omega.open), label: 'Omega point (fitted)' },
-    'sing.range': { value: `${fmt(M.range.lo)} – ${fmt(M.range.hi)}`, lo: fmt(M.range.lo), hi: fmt(M.range.hi), tl: fmt(M.range.tl), R: String(M.range.R), lower: M.range.lower.toFixed(3), upper: M.range.upper.toFixed(3), loN: String(M.range.loN), hiN: String(M.range.hiN), n: String(M.range.n) },
+    'sing.range': { value: `${fmt(M.range.lo)} – ${fmt(M.range.hi)}`, lo: fmt(M.range.lo), hi: fmt(M.range.hi), tl: fmt(M.range.tl), R: String(M.range.R), lower: M.range.lower.toFixed(3), upper: M.range.upper.toFixed(3), loN: String(M.range.loN), hiN: String(M.range.hiN), n: String(M.range.n), inside: String(M.range.inside), longer: String(M.range.longer) },
     'sing.asof': { value: fmt(M.asOf), iso: M.asOf, days: String(M.omega.days), prevRefit: fmtShort(M.prev.refit), prevDays: String(M.prev.days) },
     'sing.data': {
       kurzweil: String(M.counts.kurzweil), picks: String(M.counts.picks), frozen: String(M.counts.frozen), added: String(M.counts.added), frozenOn: fmt(M.list.frozen_on),

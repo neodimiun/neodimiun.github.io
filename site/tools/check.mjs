@@ -209,11 +209,14 @@ const chk = (page) => page.evaluate(`window.__chk = {${Object.values(pageHelpers
 // open, every figure control, the index dialog, the Motion toggle off and on, the bottom of the page), then fails the
 // profile when a request left the page's origin (data: and blob: stay on the device; links followed are not requests),
 // a cookie exists, or a storage key is outside STORAGE_ALLOW, the keys shell/stage/stage.js writes: jqc-motion (the
-// Motion toggle), jqc-q (the quality ladder's level) and jqc-lost (WebGL context losses). One JSON line, <profile>-privacy.
+// Motion toggle), jqc-q (the quality ladder's level) and jqc-lost (WebGL context losses). Every other store the browser
+// keeps for a site fails too: an IndexedDB database, a Cache Storage cache, a service worker (registered, or started: the
+// context also hears a worker's own requests). One JSON line, <profile>-privacy.
 const STORAGE_ALLOW = { local: ['jqc-motion'], session: ['jqc-q', 'jqc-lost'] }
-function privacyWatch(page) {
-  const own = new URL(url).origin, log = { requests: 0, offOrigin: [] }
-  page.on('request', (r) => { const u = r.url(); log.requests++; if (!/^(data|blob):/.test(u) && new URL(u).origin !== own) log.offOrigin.push(u) })
+function privacyWatch(ctx) {
+  const own = new URL(url).origin, log = { requests: 0, offOrigin: [], workers: [] }
+  ctx.on('request', (r) => { const u = r.url(); log.requests++; if (!/^(data|blob):/.test(u) && new URL(u).origin !== own) log.offOrigin.push(u) })
+  ctx.on('serviceworker', (w) => log.workers.push(w.url()))
   return log
 }
 async function privacyAudit(name, page, ctx, log, hard) {
@@ -232,10 +235,18 @@ async function privacyAudit(name, page, ctx, log, hard) {
   const cookies = [...(await ctx.cookies()).map((c) => `${c.name} (${c.domain})`), ...await page.evaluate(() => document.cookie.split(';').map((s) => s.trim()).filter(Boolean))]
   const keys = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))
   const extra = Object.entries(keys).flatMap(([k, l]) => l.filter((x) => !STORAGE_ALLOW[k].includes(x)).map((x) => `${k}Storage ${x}`))
+  const stores = await page.evaluate(async () => ({
+    indexedDB: self.indexedDB?.databases ? (await indexedDB.databases()).map((d) => d.name) : [],
+    caches: self.caches ? await caches.keys() : [],
+    serviceWorkers: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).map((r) => r.scope) : [],
+  }))
+  stores.serviceWorkers.push(...log.workers)
+  const kept = [...stores.indexedDB.map((x) => `IndexedDB ${x}`), ...stores.caches.map((x) => `Cache Storage ${x}`), ...stores.serviceWorkers.map((x) => `service worker ${x}`)]
   flag(!log.offOrigin.length, `privacy: ${log.offOrigin.length} request(s) left the page's origin: ${log.offOrigin.slice(0, 4).join(', ')}`, hard)
   flag(!cookies.length, `privacy: cookie(s) set: ${cookies.slice(0, 4).join(', ')}`, hard)
   flag(!extra.length, `privacy: storage key(s) outside the documented allowlist: ${extra.join(', ')}`, hard)
-  console.log(JSON.stringify({ name: `${name}-privacy`, worked, requests: log.requests, offOrigin: log.offOrigin.slice(0, 8), cookies, storage: keys, ok: !log.offOrigin.length && !cookies.length && !extra.length }))
+  flag(!kept.length, `privacy: the browser keeps more than the allowlisted keys: ${kept.slice(0, 4).join(', ')}`, hard)
+  console.log(JSON.stringify({ name: `${name}-privacy`, worked, requests: log.requests, offOrigin: log.offOrigin.slice(0, 8), cookies, storage: { ...keys, ...stores }, ok: !log.offOrigin.length && !cookies.length && !extra.length && !kept.length }))
 }
 
 // headless SwiftShader reads every presented WebGL frame back for the compositor, and Chromium logs that readback as a
@@ -245,7 +256,7 @@ const GL_READBACK = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Perform
 async function run(name, ctxOpts, { throttle = 1, reduced = false } = {}) {
   const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: reduced ? 'reduce' : 'no-preference' })
   const page = await ctx.newPage()
-  const priv = privacyWatch(page)
+  const priv = privacyWatch(ctx)
   const errors = [], hard = []
   page.on('console', (m) => { if (m.type() === 'warning' && GL_READBACK.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); if (m.type() === 'error') hard.push(`console error: ${m.text()}`) })
   page.on('pageerror', (e) => { errors.push(`pageerror: ${e}`); hard.push(`pageerror: ${e}`) })

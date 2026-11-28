@@ -305,19 +305,39 @@ function pageRules(cfg) {
     if (cfg.full && !ro) W(`ledger ${key}: its figure readout [data-fact-readout="${key}"] is not on the page yet`)
     if (ro && ro.textContent.trim() !== v) E(`ledger ${key}: cell "${v}" ≠ figure readout "${ro.textContent.trim()}"`)
   }
-  // ---- privacy: the footer says "no third-party requests", so nothing the page loads may name another origin: script,
-  // iframe, img / source / media / embed / object / SVG image and use sources, srcset, every fetching <link> (canonical
-  // and alternate are not fetched), and url() / @import in every readable stylesheet and style attribute. Relative URLs,
-  // data: and the site's own origin (site.config.mjs) pass; links people follow (<a href>) are not requests
+  // ---- leftovers
+  if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) E('unresolved {{…}} placeholder in the page')
+  for (const el of document.querySelectorAll('[style]')) if (/[\d.](vh|dvh|lvh|svh)\b/.test(el.getAttribute('style'))) E(`inline style uses a banned viewport unit on <${el.tagName.toLowerCase()} id="${el.id}"> (A19)`)
+  return { errors, warnings, info }
+}
+
+// ------------------------------------------------------------------------------------------------ privacy (run inside the page)
+// The footer says "no third-party requests", so nothing the page loads may name another origin: script, iframe, img /
+// source / media / embed / object / SVG image and use sources (href or xlink:href), srcset, every fetching <link>
+// (canonical and alternate are not fetched), a ping on <a> or <area> (a beacon on every click), and url(), @import and
+// image-set() strings in every readable stylesheet and style attribute. Relative URLs, data: and the site's own origin
+// (site.config.mjs) pass; links people follow (<a href>) are not requests. Run on index.html and, in a full build, 404.html
+// (the same footer).
+function privacyRules(cfg) {
+  const errors = [], E = (m) => errors.push(m)
+  const where = (el) => {
+    if (!el) return 'head'
+    const f = el.closest('figure.fig'), s = el.closest('section')
+    return f ? `#${f.id}` : s ? `#${s.id || s.className}` : el.closest('header,footer,dialog')?.tagName.toLowerCase() || 'page'
+  }
   const own = new Set([location.origin, cfg.origin].filter(Boolean))
   const third = (u) => { if (!/^\s*(?:[a-z][\w+.-]*:)?\/\//i.test(u || '')) return false; try { return !own.has(new URL(u, location.href).origin) } catch (e) { return true } }
-  const FETCH = [['script', 'src'], ['iframe', 'src'], ['frame', 'src'], ['img', 'src'], ['img', 'srcset'], ['source', 'src'], ['source', 'srcset'], ['video', 'src'], ['video', 'poster'], ['audio', 'src'], ['track', 'src'], ['embed', 'src'], ['object', 'data'], ['input', 'src'], ['image', 'href'], ['use', 'href'], ['link', 'href']]
-  for (const [tag, at] of FETCH) for (const el of document.querySelectorAll(`${tag}[${at}]`)) {
+  const FETCH = [['script', 'src'], ['iframe', 'src'], ['frame', 'src'], ['img', 'src'], ['img', 'srcset'], ['source', 'src'], ['source', 'srcset'], ['video', 'src'], ['video', 'poster'], ['audio', 'src'], ['track', 'src'], ['embed', 'src'], ['object', 'data'], ['input', 'src'], ['image', 'href'], ['use', 'href'], ['feImage', 'href'], ['link', 'href'], ['a', 'ping'], ['area', 'ping']]
+  const XLINK = 'http://www.w3.org/1999/xlink'
+  for (const [tag, at] of FETCH) for (const el of document.querySelectorAll(at === 'href' && tag !== 'link' ? `${tag}[*|href]` : `${tag}[${at}]`)) {
     if (tag === 'link' && /^(canonical|alternate|me|author|license)$/i.test((el.getAttribute('rel') || '').trim())) continue
-    const urls = at === 'srcset' ? el.getAttribute(at).split(',').map((s) => s.trim().split(/\s+/)[0]) : [el.getAttribute(at)]
+    const v = el.getAttribute(at) ?? el.getAttributeNS(XLINK, at) ?? ''
+    const urls = at === 'srcset' ? v.split(',').map((x) => x.trim().split(/\s+/)[0]) : at === 'ping' ? v.trim().split(/\s+/) : [v]
     for (const u of urls) if (third(u)) E(`third-party ${tag} ${at} "${u.slice(0, 80)}" in ${where(el)} (the footer promises no third-party requests)`)
   }
+  // url(…), @import "…" and the bare strings of image-set("…" 1x) (a style attribute keeps them as written)
   const cssUrls = (t) => [...t.matchAll(/url\(\s*['"]?([^'")\s]+)|@import\s+['"]([^'"]+)/gi)].map((m) => m[1] || m[2])
+    .concat([...t.matchAll(/image-set\(([^;{}]*)/gi)].flatMap((m) => [...m[1].matchAll(/(?:^|[\s,(])(['"])([^'"]+)\1/g)].map((q) => q[2])))
   for (const s of document.styleSheets) {
     let t = ''
     try { t = [...s.cssRules].map((r) => r.cssText).join('\n') } catch (e) { E(`unreadable (cross-origin) stylesheet ${s.href}`) }
@@ -325,10 +345,7 @@ function pageRules(cfg) {
     for (const u of cssUrls(t)) if (third(u)) E(`third-party url() "${u.slice(0, 80)}" in a stylesheet (the footer promises no third-party requests)`)
   }
   for (const el of document.querySelectorAll('[style]')) for (const u of cssUrls(el.getAttribute('style'))) if (third(u)) E(`third-party url() "${u.slice(0, 80)}" in a style attribute (${where(el)})`)
-  // ---- leftovers
-  if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) E('unresolved {{…}} placeholder in the page')
-  for (const el of document.querySelectorAll('[style]')) if (/[\d.](vh|dvh|lvh|svh)\b/.test(el.getAttribute('style'))) E(`inline style uses a banned viewport unit on <${el.tagName.toLowerCase()} id="${el.id}"> (A19)`)
-  return { errors, warnings, info }
+  return { errors, warnings: [], info: {} }
 }
 
 // ------------------------------------------------------------------------------------------------ server + browser
@@ -368,7 +385,7 @@ const FIXTURES = [
   ['singularity', { data: 'measured' }, { side: true }, {}],
   ['singularity', { data: 'snapshot', asOf: 'x' }, { side: true }, { x: { value: '172' } }],
 ]
-export async function lintPage(root, pageFile, cfg, { render = true } = {}) {
+export async function lintPage(root, pageFile, cfg, { render = true, only = null } = {}) {
   let chromium, browser
   try { ({ chromium } = await import('playwright')) } catch (e) { return { errors: [], warnings: ['Playwright unavailable (npm install): page lint skipped'], info: {} } }
   try { browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }) } catch (e) {
@@ -379,7 +396,7 @@ export async function lintPage(root, pageFile, cfg, { render = true } = {}) {
   try {
     const modes = render ? ['static', 'rendered'] : ['static']
     for (const mode of modes) {
-      for (const vp of mode === 'rendered' ? [{ width: 1440, height: 900 }, { width: 390, height: 844 }] : [{ width: 1440, height: 900 }]) {
+      for (const vp of mode === 'rendered' && !only ? [{ width: 1440, height: 900 }, { width: 390, height: 844 }] : [{ width: 1440, height: 900 }]) {
         const ctx = await browser.newContext({ viewport: vp, javaScriptEnabled: mode === 'rendered', reducedMotion: 'reduce' })
         const page = await ctx.newPage()
         const pageErrors = []
@@ -392,8 +409,9 @@ export async function lintPage(root, pageFile, cfg, { render = true } = {}) {
           // chapters, contact and footer are content-visibility:auto; skipped (off-screen) content has no innerText
           await page.addStyleTag({ content: 'main > .ch,#contact,.site-ft{content-visibility:visible!important}' })
         }
-        const r = await page.evaluate(pageRules, { ...cfg, mode })
-        const tag = mode === 'rendered' ? `[rendered ${vp.width}] ` : ''
+        const r = only ? { errors: [], warnings: [], info: {} } : await page.evaluate(pageRules, { ...cfg, mode })
+        r.errors.push(...(await page.evaluate(privacyRules, cfg)).errors)
+        const tag = (only ? `${pageFile}: ` : '') + (mode === 'rendered' ? `[rendered ${vp.width}] ` : '')
         const seen = new Set(out.errors)
         for (const e of r.errors) if (!seen.has(e) && !out.errors.some((x) => x.endsWith(e))) out.errors.push(tag + e)
         for (const w of r.warnings) if (!out.warnings.some((x) => x.endsWith(w))) out.warnings.push(tag + w)
@@ -421,6 +439,11 @@ export async function lintAll({ C, root = C, ctx, pageFile, scope, chapter, rend
     glyphs: JSON.parse(read(join(C, 'tools/glyphs.json'))),
   }
   const pg = await lintPage(root, pageFile, cfg, { render })
+  // the 404 page carries the same footer and its promise: the privacy rules only
+  if (scope === 'full' && pageFile === 'index.html' && existsSync(join(root, '404.html'))) {
+    const nf = await lintPage(root, '404.html', cfg, { render, only: 'privacy' })
+    pg.errors.push(...nf.errors); pg.warnings.push(...nf.warnings)
+  }
   return { errors: [...src.errors, ...pg.errors], warnings: [...src.warnings, ...pg.warnings], words: pg.info['static-1440']?.words, readouts: pg.info['static-1440']?.readouts, rendered: pg.rendered }
 }
 

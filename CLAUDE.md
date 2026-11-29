@@ -1,0 +1,6 @@
+# Working rules
+
+- Think before coding: ask when unsure; don't silently pick one interpretation and run with it.
+- Simplicity first: minimum code. Any overengineering shows at a glance.
+- Surgical edits: touch only what's required; don't fix up neighboring code on the way by.
+- Goal-driven: turn fuzzy instructions into verifiable targets before starting.

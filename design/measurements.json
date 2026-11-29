@@ -1,0 +1,699 @@
+{
+ "ciechanow.ski": {
+  "390": {
+   "body": {
+    "family": "\"IBM Plex Sans\", \"Helvetica Neue\", Arial, sans-serif",
+    "size": "19.2px",
+    "lineHeight": "30.72px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+    "size": "38.4px",
+    "weight": "600",
+    "lineHeight": "normal"
+   },
+   "h2": null,
+   "column": {
+    "px": 352,
+    "ch": 31
+   },
+   "background": "rgb(248, 248, 248)",
+   "text": "rgb(68, 68, 68)",
+   "accents": [
+    "rgb(0, 0, 238)",
+    "rgb(32, 82, 187)"
+   ],
+   "gutterLeft": 19,
+   "gutterRight": 19,
+   "rootFont": {
+    "family": "\"IBM Plex Sans\", \"Helvetica Neue\", Arial, sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "\"IBM Plex Sans\", \"Helvetica Neue\", Arial, sans-serif",
+    "size": "19.2px",
+    "lineHeight": "30.72px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+    "size": "38.4px",
+    "weight": "600",
+    "lineHeight": "normal"
+   },
+   "h2": null,
+   "column": {
+    "px": 704,
+    "ch": 61
+   },
+   "background": "rgb(248, 248, 248)",
+   "text": "rgb(68, 68, 68)",
+   "accents": [
+    "rgb(0, 0, 238)",
+    "rgb(32, 82, 187)"
+   ],
+   "gutterLeft": 368,
+   "gutterRight": 368,
+   "rootFont": {
+    "family": "\"IBM Plex Sans\", \"Helvetica Neue\", Arial, sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://ciechanow.ski"
+ },
+ "worrydream.com": {
+  "390": {
+   "body": {
+    "family": "Avenir, sans-serif",
+    "size": "15px",
+    "lineHeight": "18px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Avenir, sans-serif",
+    "size": "19px",
+    "weight": "400",
+    "lineHeight": "22.8px"
+   },
+   "h2": {
+    "family": "Avenir, sans-serif",
+    "size": "11px",
+    "weight": "400",
+    "lineHeight": "13.2px"
+   },
+   "column": {
+    "px": 330,
+    "ch": 40
+   },
+   "background": "rgb(16, 24, 58)",
+   "text": "rgb(170, 204, 238)",
+   "accents": [
+    "rgb(170, 204, 238)",
+    "rgb(255, 255, 0)"
+   ],
+   "gutterLeft": 30,
+   "gutterRight": 30,
+   "rootFont": {
+    "family": "Avenir, sans-serif",
+    "size": "15px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "Avenir, sans-serif",
+    "size": "13px",
+    "lineHeight": "15.6px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Avenir, sans-serif",
+    "size": "19px",
+    "weight": "400",
+    "lineHeight": "22.8px"
+   },
+   "h2": {
+    "family": "Avenir, sans-serif",
+    "size": "11px",
+    "weight": "400",
+    "lineHeight": "13.2px"
+   },
+   "column": {
+    "px": 564,
+    "ch": 78
+   },
+   "background": "rgb(16, 24, 58)",
+   "text": "rgb(170, 204, 238)",
+   "accents": [
+    "rgb(170, 204, 238)",
+    "rgb(255, 255, 0)"
+   ],
+   "gutterLeft": 438,
+   "gutterRight": 438,
+   "rootFont": {
+    "family": "Avenir, sans-serif",
+    "size": "13px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://worrydream.com"
+ },
+ "wattenberger.com": {
+  "390": {
+   "body": {
+    "family": "Parclo, ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif",
+    "size": "18px",
+    "lineHeight": "24.75px",
+    "weight": "400"
+   },
+   "h1": null,
+   "h2": {
+    "family": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "14px",
+    "weight": "400",
+    "lineHeight": "20px"
+   },
+   "column": {
+    "px": 366,
+    "ch": 31
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(15, 43, 61)",
+   "accents": [
+    "rgb(56, 189, 248)",
+    "rgb(29, 78, 216)"
+   ],
+   "gutterLeft": 12,
+   "gutterRight": 12,
+   "rootFont": {
+    "family": "Parclo, ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif",
+    "size": "16px"
+   },
+   "sectionGapH2": 80
+  },
+  "1440": {
+   "body": {
+    "family": "Parclo, ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif",
+    "size": "28.8px",
+    "lineHeight": "39.6px",
+    "weight": "400"
+   },
+   "h1": null,
+   "h2": {
+    "family": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "14px",
+    "weight": "400",
+    "lineHeight": "20px"
+   },
+   "column": {
+    "px": 806,
+    "ch": 42
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(15, 43, 61)",
+   "accents": [
+    "rgb(56, 189, 248)",
+    "rgb(29, 78, 216)"
+   ],
+   "gutterLeft": 245,
+   "gutterRight": 389,
+   "rootFont": {
+    "family": "Parclo, ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif",
+    "size": "20px"
+   },
+   "sectionGapH2": 173
+  },
+  "url": "https://wattenberger.com"
+ },
+ "joshwcomeau.com": {
+  "390": {
+   "body": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "18px",
+    "lineHeight": "27px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "48px"
+   },
+   "h2": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "16px",
+    "weight": "500",
+    "lineHeight": "24px"
+   },
+   "column": {
+    "px": 302,
+    "ch": 25
+   },
+   "background": "rgb(255, 245, 204)",
+   "text": "rgb(10, 12, 16)",
+   "accents": [
+    "rgb(0, 0, 238)",
+    "rgb(66, 66, 250)"
+   ],
+   "gutterLeft": 44,
+   "gutterRight": 44,
+   "rootFont": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": 96
+  },
+  "1440": {
+   "body": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "18px",
+    "lineHeight": "27px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "48px"
+   },
+   "h2": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "16px",
+    "weight": "500",
+    "lineHeight": "24px"
+   },
+   "column": {
+    "px": 555,
+    "ch": 46
+   },
+   "background": "rgb(255, 245, 204)",
+   "text": "rgb(10, 12, 16)",
+   "accents": [
+    "rgb(0, 0, 238)",
+    "rgb(66, 66, 250)"
+   ],
+   "gutterLeft": 231,
+   "gutterRight": 655,
+   "rootFont": {
+    "family": "Wotfard, Wotfard-fallback, sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": 96
+  },
+  "url": "https://www.joshwcomeau.com"
+ },
+ "samwho.dev": {
+  "390": {
+   "body": {
+    "family": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "size": "18.6667px",
+    "lineHeight": "28px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Iowan Old Style\", \"Palatino Linotype\", \"URW Palladio L\", P052, serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "38.4px"
+   },
+   "h2": {
+    "family": "\"Iowan Old Style\", \"Palatino Linotype\", \"URW Palladio L\", P052, serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "38.4px"
+   },
+   "column": {
+    "px": 358,
+    "ch": 38
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "oklch(0.216 0.006 56.043)",
+   "accents": [
+    "rgb(102, 234, 233)"
+   ],
+   "gutterLeft": 16,
+   "gutterRight": 16,
+   "rootFont": {
+    "family": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "size": "18.6667px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "size": "18.6667px",
+    "lineHeight": "28px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Iowan Old Style\", \"Palatino Linotype\", \"URW Palladio L\", P052, serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "38.4px"
+   },
+   "h2": {
+    "family": "\"Iowan Old Style\", \"Palatino Linotype\", \"URW Palladio L\", P052, serif",
+    "size": "32px",
+    "weight": "700",
+    "lineHeight": "38.4px"
+   },
+   "column": {
+    "px": 748,
+    "ch": 79
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "oklch(0.216 0.006 56.043)",
+   "accents": [
+    "rgb(102, 234, 233)"
+   ],
+   "gutterLeft": 346,
+   "gutterRight": 346,
+   "rootFont": {
+    "family": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "size": "18.6667px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://samwho.dev"
+ },
+ "gwern.net": {
+  "390": {
+   "body": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "18px",
+    "lineHeight": "27.9px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "27px",
+    "weight": "700",
+    "lineHeight": "30.375px"
+   },
+   "h2": null,
+   "column": {
+    "px": 358,
+    "ch": 40
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(0, 0, 0)",
+   "accents": [],
+   "gutterLeft": 16,
+   "gutterRight": 16,
+   "rootFont": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "18px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "20px",
+    "lineHeight": "32px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "30px",
+    "weight": "700",
+    "lineHeight": "33.75px"
+   },
+   "h2": null,
+   "column": {
+    "px": 895,
+    "ch": 90
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(0, 0, 0)",
+   "accents": [],
+   "gutterLeft": 273,
+   "gutterRight": 273,
+   "rootFont": {
+    "family": "\"Source Serif 4\", \"Apple Garamond\", Baskerville, \"Libre Baskerville\", \"Droid Serif\", \"Times New Roman\", Times, serif, \"Noto Emoji\", Quivira",
+    "size": "20px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://gwern.net"
+ },
+ "andymatuschak.org": {
+  "390": {
+   "body": {
+    "family": "\"Alegreya Sans\", \"Trebuchet MS\", \"Helvetica Neue\", sans-serif",
+    "size": "20px",
+    "lineHeight": "28px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Spartan MB\", Avenir, Futura, sans-serif",
+    "size": "22px",
+    "weight": "800",
+    "lineHeight": "28px"
+   },
+   "h2": {
+    "family": "\"Alegreya Sans SC\"",
+    "size": "19px",
+    "weight": "400",
+    "lineHeight": "0px"
+   },
+   "column": {
+    "px": 358,
+    "ch": 34
+   },
+   "background": "rgb(255, 243, 241)",
+   "text": "rgb(59, 10, 255)",
+   "accents": [
+    "rgb(59, 10, 255)",
+    "rgb(118, 106, 251)"
+   ],
+   "gutterLeft": 16,
+   "gutterRight": 16,
+   "rootFont": {
+    "family": "\"Alegreya Sans\", \"Trebuchet MS\", \"Helvetica Neue\", sans-serif",
+    "size": "20px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "\"Alegreya Sans\", \"Trebuchet MS\", \"Helvetica Neue\", sans-serif",
+    "size": "22px",
+    "lineHeight": "32px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "\"Spartan MB\", Avenir, Futura, sans-serif",
+    "size": "47px",
+    "weight": "800",
+    "lineHeight": "52.8px"
+   },
+   "h2": {
+    "family": "\"Alegreya Sans SC\"",
+    "size": "22px",
+    "weight": "400",
+    "lineHeight": "0px"
+   },
+   "column": {
+    "px": 375,
+    "ch": 32
+   },
+   "background": "rgb(255, 243, 241)",
+   "text": "rgb(59, 10, 255)",
+   "accents": [
+    "rgb(59, 10, 255)",
+    "rgb(118, 106, 251)"
+   ],
+   "gutterLeft": 42,
+   "gutterRight": 1023,
+   "rootFont": {
+    "family": "\"Alegreya Sans\", \"Trebuchet MS\", \"Helvetica Neue\", sans-serif",
+    "size": "22px"
+   },
+   "sectionGapH2": 938
+  },
+  "url": "https://andymatuschak.org"
+ },
+ "rauno.me": {
+  "390": {
+   "body": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "85px",
+    "lineHeight": "normal",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "32px",
+    "weight": "500",
+    "lineHeight": "normal"
+   },
+   "h2": null,
+   "column": {
+    "px": 61,
+    "ch": 4
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(23, 23, 23)",
+   "accents": [
+    "rgb(255, 255, 2)",
+    "rgb(0, 0, 255)"
+   ],
+   "gutterLeft": 2397,
+   "gutterRight": -2067,
+   "rootFont": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "85px",
+    "lineHeight": "normal",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "32px",
+    "weight": "500",
+    "lineHeight": "normal"
+   },
+   "h2": null,
+   "column": {
+    "px": 178,
+    "ch": 4
+   },
+   "background": "rgb(255, 255, 255)",
+   "text": "rgb(23, 23, 23)",
+   "accents": [
+    "rgb(255, 255, 2)",
+    "rgb(0, 0, 255)"
+   ],
+   "gutterLeft": 7196,
+   "gutterRight": -5934,
+   "rootFont": {
+    "family": "X, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://rauno.me",
+  "note": "Horizontal carousel with CSS transforms: column/gutter boxes above are off-canvas and invalid. From the screenshot: hero card x=191..1249 at 1440 (gutter 191), x=15..375 at 390; hero type 'X' ~85px/500, root 16px."
+ },
+ "brittanychiang.com": {
+  "390": {
+   "body": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "16px",
+    "lineHeight": "26px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "36px",
+    "weight": "700",
+    "lineHeight": "40px"
+   },
+   "h2": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "18px",
+    "weight": "500",
+    "lineHeight": "28px"
+   },
+   "column": {
+    "px": 342,
+    "ch": 34
+   },
+   "background": "rgb(15, 23, 42)",
+   "text": "rgb(148, 163, 184)",
+   "accents": [
+    "rgb(234, 179, 8)"
+   ],
+   "gutterLeft": 24,
+   "gutterRight": 24,
+   "rootFont": {
+    "family": "\"Times New Roman\"",
+    "size": "16px"
+   },
+   "sectionGapH2": 12
+  },
+  "1440": {
+   "body": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "16px",
+    "lineHeight": "26px",
+    "weight": "400"
+   },
+   "h1": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "48px",
+    "weight": "700",
+    "lineHeight": "48px"
+   },
+   "h2": {
+    "family": "__inter_20b187, __inter_Fallback_20b187, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "size": "20px",
+    "weight": "500",
+    "lineHeight": "28px"
+   },
+   "column": {
+    "px": 607,
+    "ch": 61
+   },
+   "background": "rgb(15, 23, 42)",
+   "text": "rgb(148, 163, 184)",
+   "accents": [
+    "rgb(94, 234, 212)",
+    "rgb(234, 179, 8)"
+   ],
+   "gutterLeft": 705,
+   "gutterRight": 128,
+   "rootFont": {
+    "family": "\"Times New Roman\"",
+    "size": "16px"
+   },
+   "sectionGapH2": 12
+  },
+  "url": "https://brittanychiang.com"
+ },
+ "emilkowal.ski": {
+  "390": {
+   "body": {
+    "family": "Sans, \"Sans Fallback\"",
+    "size": "16px",
+    "lineHeight": "26.4px",
+    "weight": "400"
+   },
+   "h1": null,
+   "h2": null,
+   "column": {
+    "px": 342,
+    "ch": 34
+   },
+   "background": "rgb(253, 253, 252)",
+   "text": "rgb(99, 99, 94)",
+   "accents": [],
+   "gutterLeft": 24,
+   "gutterRight": 24,
+   "rootFont": {
+    "family": "Sans, \"Sans Fallback\"",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "1440": {
+   "body": {
+    "family": "Sans, \"Sans Fallback\"",
+    "size": "16px",
+    "lineHeight": "26.4px",
+    "weight": "400"
+   },
+   "h1": null,
+   "h2": null,
+   "column": {
+    "px": 644,
+    "ch": 64
+   },
+   "background": "rgb(253, 253, 252)",
+   "text": "rgb(99, 99, 94)",
+   "accents": [],
+   "gutterLeft": 398,
+   "gutterRight": 398,
+   "rootFont": {
+    "family": "Sans, \"Sans Fallback\"",
+    "size": "16px"
+   },
+   "sectionGapH2": null
+  },
+  "url": "https://emilkowal.ski"
+ },
+ "_note": "column = longest first-screen <p>, padding removed; ch = width / width of '0' in that font. sectionGapH2 = median gap from an h2 to its previous sibling (null = no h2 with a gap > 8px). accents = most frequent saturated colours in the first screen."
+}

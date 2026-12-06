@@ -76,7 +76,7 @@ export default async function (facts, { eq, ok }) {
   ok('micro: methods: about 14 h, about 41 h, 4.79, 5.27', ['about {{fact:micro.key.clockFirst}} h', 'about {{fact:micro.key.clockLast}} h', '{{fact:micro.key.tamper.lr}}', 'more than 5.27'].every((s) => html.includes(s)))
   ok('micro: methods say "not an employer result"', html.includes('Simulated, not an employer result.'))
   ok('micro: "required" never appears in chapter 03', !/required/i.test(html))
-  ok('micro: body credits the study "ran … and co-wrote the report"', html.includes('ran a facility-wide disinfectant efficacy study and co-wrote the report'))
+  ok('micro: body credits the study "carried out … then co-authored the report"', html.includes('carried out a facility-wide disinfectant efficacy study, then co-authored the report'))
   // ---- typography a microbiologist checks (review round 2): binomials italic and unbroken, unit symbols never uppercased,
   // no headings inside the figure, print copies for every JS-written string
   ok('micro: every "S. aureus" is italic with a no-break space', (html.match(/S\.(?:&nbsp;| )aureus/g) || []).length === 3 && (html.match(/<i(?: class="nt")?>S\.&nbsp;aureus<\/i>/g) || []).length === 3)

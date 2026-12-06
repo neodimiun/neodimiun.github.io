@@ -1,10 +1,23 @@
+---
+version: alpha
+name: José A. Fernández Abreu, pages and artifacts
+description: One reading column, big loose serif text, quiet neutrals and one teal accent.
+omitted:
+  - section: motion
+    reason: No motion rules yet.
+  - section: components
+    reason: No component kit yet; pages are prose, figures and tables.
+---
+
 # DESIGN.md
+
+## Overview
 
 **Scope:** new pages and Claude artifacts made for José A. Fernández Abreu (materials & process engineer) follow this file. joseqc.com adopts what fits its current look; its own system (`site/shell/tokens.css`) stays.
 
 Distilled from ten sites by people who show technical work well. Screenshots (`design/shots/`, `design/contact-sheet.jpg`) and raw numbers (`design/measurements.json`) are on the `design-md` branch only, since main is served publicly (Playwright `getComputedStyle`, 1440×900 and 390×844, light scheme).
 
-## Five principles
+### Five principles
 
 1. **One reading column.** Six of ten set prose in a single column of 46–79ch at 1440 (others: Wattenberger 42ch, Matuschak 32ch panels, Gwern 90ch; Rauno has no prose column). Everything else hangs off that column.
 2. **Big, loose body text.** Nine of ten set body at 16–22px (median ≈18.7px) with line-height 1.5–1.65; only Bret Victor's dense list goes down to 13px.
@@ -12,34 +25,119 @@ Distilled from ten sites by people who show technical work well. Screenshots (`d
 4. **Space, not boxes, separates.** Where measured, section gaps are 96–173px; few rules or cards. Headings stay modest: h1 is 1.5–3× body (median ≈1.8×) outside display heroes.
 5. **The work is the hero.** First screen = name + one line + the work itself (a live figure, a list of projects). No stock imagery, no feature grids.
 
-## Rules
+## Colors
 
-### Layout
+Tokens are the defaults; the ranges below are the room to move. Light is the default theme (`primary` points to its accent). The accent is the deep teal joseqc.com already uses (`--di`, `--di-dk`).
+
+```yaml
+colors:
+  primary: "{colors.light.primary}"
+  light:
+    surface: "#FAFAF8"
+    on-surface: "#1F2328"
+    on-surface-variant: "#5F6368"
+    primary: "#006E5A"
+  dark:
+    surface: "#0F141C"
+    on-surface: "#DDE2E8"
+    on-surface-variant: "#94A3B8"
+    primary: "#52D6B6"
+```
+
+- Neutrals (light): background `#FAFAF8`–`#FFFFFF`; text `#1F2328`–`#2A2A28`; secondary text `#5F6368`–`#666660` (≥4.5:1).
+- Neutrals (dark): background `#0F141C`–`#121826` (navy-black, not pure #000); text `#DDE2E8`; secondary `#94A3B8`.
+- **One accent**, saturated (chroma well above the neutrals), used for links, the active state and the single highlighted series in a chart. Check ≥4.5:1 against both backgrounds; lighten it in dark mode rather than reusing the light value. The defaults give 5.9:1 (light) and 10.3:1 (dark).
+- Data colours follow the `dataviz` skill palette; the accent marks the series that matters, the rest stay grey.
+- Both themes via `prefers-color-scheme` plus a `data-theme` override.
+
+## Typography
+
+Defaults are José's own faces, so new pages relate to joseqc.com: Newsreader for text, Archivo for headings, IBM Plex Mono for labels and numbers. Labels are uppercase.
+
+```yaml
+typography:
+  h1:
+    fontFamily: Archivo
+    fontSize: 36px
+    fontWeight: 700
+    lineHeight: 1.15
+  h2:
+    fontFamily: Archivo
+    fontSize: 28px
+    fontWeight: 600
+    lineHeight: 1.25
+  body:
+    fontFamily: Newsreader
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 1.6
+  small:
+    fontFamily: Newsreader
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+  caption:
+    fontFamily: Newsreader
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.4
+  label:
+    fontFamily: IBM Plex Mono
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0.08em
+```
+
+- Pairing: one humanist or grotesque sans for body (Plex Sans, Inter, Source Sans class) **or** one text serif (Source Serif class); a second family only for headings or code. Max two families + one mono.
+- Body: 18px desktop (range 17–20), 16–18px mobile; line-height 1.55–1.65; weight 400.
+- Scale ≈1.25: 14 / 18 / 22 / 28 / 36px. h1 32–40px, weight 600–700; h2 22–28px; labels 12–14px uppercase with +0.05–0.1em tracking.
+- At most 3 body text sizes per page.
+- Numbers: `font-variant-numeric: tabular-nums` in tables and data.
+- Links: underline or accent colour, never both removed.
+
+## Layout
+
+Spacing tokens sit on the 8px base; `sm` is phones, `lg` is desktop.
+
+```yaml
+spacing:
+  base: 8px
+  figure-margin: 40px
+  sm:
+    gutter: 16px
+    section-gap: 64px
+  lg:
+    section-gap: 96px
+```
+
 - Prose column: `max-width: 62–72ch` (≈620–720px at 18–19px). Figures, tables and plots may break out to 900–1100px; never full-bleed text.
 - Gutters: 16–24px on phones (7 of 10 measure 15–24px at 390); at 1440 centre the column (≈350–400px each side) or left-anchor it at 120–250px with a sidebar.
 - One sidebar at most (nav or table of contents), only ≥1024px. Collapse to a single column below that.
 - First screen: name/title, one sentence of what it is, then content. No hero over 60vh unless the hero *is* an interactive figure.
-
-### Type
-- Pairing: one humanist or grotesque sans for body (Plex Sans, Inter, Source Sans class) **or** one text serif (Source Serif class); a second family only for headings or code. Max two families + one mono.
-- Body: 18px desktop (range 17–20), 16–18px mobile; line-height 1.55–1.65; weight 400.
-- Scale ≈1.25: 14 / 18 / 22 / 28 / 36px. h1 32–40px, weight 600–700; h2 22–28px; labels 12–14px uppercase with +0.05–0.1em tracking.
-- Numbers: `font-variant-numeric: tabular-nums` in tables and data; units with a thin space (`20 °C`, `3.2 MPa`).
-- Links: underline or accent colour, never both removed.
-
-### Colour
-- Neutrals (light): background `#FAFAF8`–`#FFFFFF`; text `#1F2328`–`#2A2A28`; secondary text `#5F6368`–`#666660` (≥4.5:1).
-- Neutrals (dark): background `#0F141C`–`#121826` (navy-black, not pure #000); text `#DDE2E8`; secondary `#94A3B8`.
-- **One accent**, saturated (chroma well above the neutrals), used for links, the active state and the single highlighted series in a chart. Check ≥4.5:1 against both backgrounds; lighten it in dark mode rather than reusing the light value.
-- Data colours follow the `dataviz` skill palette; the accent marks the series that matters, the rest stay grey.
-- Both themes via `prefers-color-scheme` plus a `data-theme` override.
-
-### Spacing
 - Base unit 8px. Paragraph gap = 1 line (≈1em–1.5em). Heading → text: 0.5–0.75em.
 - Section rhythm: 80–128px between major sections on desktop, 56–80px on mobile.
 - Figures get 32–48px above and below; captions 14px, secondary colour, max 60ch.
 
-## Do / Don't
+## Shapes
+
+Corners stay nearly square: `sm` for inline code and tags, `md` for code blocks and images.
+
+```yaml
+rounded:
+  sm: 2px
+  md: 4px
+```
+
+## Voice & Content Strategy
+
+- Short sentences, active voice, everyday words.
+- First person where José did the work ("I measured…").
+- No claim beyond what's true.
+- Label every figure simulated or real; date real data.
+- Units with a thin space (`20 °C`, `3.2 MPa`).
+
+## Do's and Don'ts
 
 - **Do** let one real figure (a micrograph, a phase diagram, a process plot) carry the first screen; label it simulated or real, and date real data.
 - **Do** keep the accent to under ~5% of the page area.

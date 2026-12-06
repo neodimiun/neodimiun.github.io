@@ -1,6 +1,6 @@
 # DESIGN.md
 
-**Scope:** new pages and Claude artifacts made for José A. Fernández Abreu (materials & process engineer). joseqc.com keeps its own system (`site/shell/tokens.css`); this file does not change it.
+**Scope:** new pages and Claude artifacts made for José A. Fernández Abreu (materials & process engineer) follow this file. joseqc.com adopts what fits its current look; its own system (`site/shell/tokens.css`) stays.
 
 Distilled from ten sites by people who show technical work well. Screenshots (`design/shots/`, `design/contact-sheet.jpg`) and raw numbers (`design/measurements.json`) are on the `design-md` branch only, since main is served publicly (Playwright `getComputedStyle`, 1440×900 and 390×844, light scheme).
 

@@ -4,3 +4,4 @@
 - Simplicity first: minimum code. Any overengineering shows at a glance.
 - Surgical edits: touch only what's required; don't fix up neighboring code on the way by.
 - Goal-driven: turn fuzzy instructions into verifiable targets before starting.
+- New pages and artifacts follow DESIGN.md; joseqc.com adopts what fits its current look and keeps its own design system (site/shell/tokens.css).

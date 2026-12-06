@@ -53,8 +53,7 @@ html:not(.motion) .fig.xfade .poster{transition:none}
 @container fig (width < 330px){.ctrl .replay{width:44px;padding:0}.ctrl .replay .rt{display:none}}
 html:not(.js) .ctrl,html:not(.motion) .ctrl .replay{display:none}
 /* caption */
-.fig figcaption{margin-top:12px;max-width:62ch;font:400 12px/1.6 var(--mono);color:var(--fg-2);text-wrap:pretty}
-@media (min-width:1024px){.fig figcaption{font-size:12.5px}}
+.fig figcaption{margin-top:12px;max-width:62ch;font:400 12.5px/1.6 var(--mono);color:var(--fg-2);text-wrap:pretty}
 .fig figcaption b{font-weight:500;color:var(--fg)}
 .fig figcaption .state{color:var(--a)}
 /* "Shown: <state>." ends every state caption; the words differ in length, so .stw reserves the longest (data-w) and the

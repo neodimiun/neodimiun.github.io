@@ -5,3 +5,4 @@
 - Surgical edits: touch only what's required; don't fix up neighboring code on the way by.
 - Goal-driven: turn fuzzy instructions into verifiable targets before starting.
 - New pages and artifacts follow DESIGN.md; joseqc.com adopts what fits its current look and keeps its own design system (site/shell/tokens.css).
+- Commit messages: no Claude-Session link. Keep the Co-Authored-By line and add `Claude-Ref: <hash>`, where hash = `printf %s <session id> | sha256sum | cut -c1-12` (the session id is the `session_…` part of the session URL).
